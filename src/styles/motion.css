@@ -1,0 +1,46 @@
+/* Motion utilities and reduced-motion safeguards */
+
+@keyframes t800FadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes t800CheckPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.t800-enter-state {
+  animation: t800FadeUp var(--t800-duration-state) var(--t800-ease-out) both;
+}
+
+.t800-check-pop {
+  animation: t800CheckPop var(--t800-duration-micro) var(--t800-ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .t800-btn:active:not(:disabled) {
+    transform: none;
+  }
+}

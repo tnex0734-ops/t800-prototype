@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+SCREENSHOTS*
+finalss/
+T800_Design_Assets_v1/
+T800_Mobile_UX_Unslop_Iteration_v3/
+T800_Ornamental_Border_Assets_v1/
+*.zip
+!finalss.zip

@@ -1,0 +1,67 @@
+/* T-800 visual tokens — Cinnabar, Silver & Ink */
+/* Source: T800_Design_Assets_v1/tokens/t800-tokens.css */
+
+:root {
+  color-scheme: light;
+  --t800-canvas: #F4F0E8;
+  --t800-surface: #FFFCF7;
+  --t800-surface-raised: #FFFFFF;
+  --t800-ink: #272522;
+  --t800-ink-soft: #625A52;
+  --t800-cinnabar: #A94330;
+  --t800-cinnabar-deep: #8F3525;
+  --t800-cinnabar-tint: #F7EAE6;
+  --t800-stone: #E2D9CE;
+  --t800-brass: #B68A4B;
+  --t800-silver: #B8BEC2;
+
+  --t800-waiting-bg: #F4E6D1;
+  --t800-waiting-text: #754A1D;
+  --t800-success-bg: #E3EEE5;
+  --t800-success-text: #24573A;
+  --t800-info-bg: #E3ECF0;
+  --t800-info-text: #26586B;
+  --t800-error-bg: #F6E2DB;
+  --t800-error-text: #8F3428;
+
+  --t800-font-display: 'Rubik', system-ui, -apple-system, sans-serif;
+  --t800-font-ui: 'Roboto', system-ui, -apple-system, sans-serif;
+  --t800-text-xs: 12px;
+  --t800-text-sm: 14px;
+  --t800-text-base: 16px;
+  --t800-text-lg: 18px;
+  --t800-text-xl: 22px;
+  --t800-text-2xl: 28px;
+  --t800-text-3xl: 32px;
+
+  --t800-space-1: 4px;
+  --t800-space-2: 8px;
+  --t800-space-3: 12px;
+  --t800-space-4: 16px;
+  --t800-space-5: 20px;
+  --t800-space-6: 24px;
+  --t800-space-8: 32px;
+  --t800-space-10: 40px;
+
+  --t800-radius-sm: 8px;
+  --t800-radius-control: 10px;
+  --t800-radius-button: 12px;
+  --t800-radius-card: 16px;
+  --t800-radius-lg: 20px;
+
+  --t800-shadow-card: 0 2px 10px rgba(39, 37, 34, 0.06);
+  --t800-shadow-overlay: 0 18px 48px rgba(39, 37, 34, 0.18);
+  --t800-border: 1px solid rgba(39, 37, 34, 0.12);
+  --t800-border-strong: 1px solid rgba(39, 37, 34, 0.20);
+  --t800-border-brass: 1px solid rgba(182, 138, 75, 0.42);
+
+  --t800-sidebar-width: 232px;
+  --t800-bottom-nav-height: 70px;
+
+  /* Motion timings */
+  --t800-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t800-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --t800-duration-micro: 150ms;
+  --t800-duration-state: 210ms;
+  --t800-duration-sheet: 260ms;
+}

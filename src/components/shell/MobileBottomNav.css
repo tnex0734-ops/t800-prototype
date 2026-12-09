@@ -1,0 +1,67 @@
+.t800-bottom-nav {
+  position: relative;
+  z-index: 20;
+  background: var(--t800-surface-raised);
+  border-top: var(--t800-border);
+  padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+  min-height: var(--t800-bottom-nav-height);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  box-shadow: 0 -4px 16px rgba(39, 37, 34, 0.05);
+}
+
+.t800-bottom-nav-btn {
+  min-height: 48px;
+  padding: 5px 4px;
+  border-radius: var(--t800-radius-control);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--t800-ink-soft);
+  font-size: 11px;
+  font-weight: 500;
+  position: relative;
+  transition: color var(--t800-duration-micro) var(--t800-ease-out),
+    background-color var(--t800-duration-micro) var(--t800-ease-out);
+}
+
+.t800-bottom-nav-btn:hover {
+  background: rgba(39, 37, 34, 0.04);
+  color: var(--t800-ink);
+}
+
+.t800-bottom-nav-btn.is-active {
+  color: var(--t800-cinnabar);
+  font-weight: 700;
+  background: var(--t800-cinnabar-tint);
+}
+
+.t800-bottom-nav-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.t800-bottom-badge {
+  position: absolute;
+  top: -5px;
+  right: -11px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--t800-cinnabar);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--t800-surface-raised);
+  font-variant-numeric: tabular-nums;
+}
