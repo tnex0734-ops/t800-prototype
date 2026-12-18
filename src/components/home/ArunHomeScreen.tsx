@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ChevronRight,
   Clock,
@@ -13,6 +13,7 @@ import {
   TEAM_MEMBERS,
 } from '../../data/demoData';
 import type { ModuleId } from '../../types/t800';
+import { TaskCompletionOverlay } from '../gamification/TaskCompletionOverlay';
 import { TeamLeaderboardSheet } from '../gamification/TeamLeaderboardSheet';
 import { XpStarBurst, type XpFlourishEvent } from '../gamification/XpStarBurst';
 import { MobileBottomNav } from '../shell/MobileBottomNav';
@@ -81,6 +82,7 @@ export function ArunHomeScreen({
   const [screen, setScreen] = useState<MobileScreenState>({ kind: 'home' });
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
+  const [showCompletionOverlay, setShowCompletionOverlay] = useState(false);
   const [localFlourishEvent, setLocalFlourishEvent] = useState<XpFlourishEvent | null>(null);
 
   const arun = TEAM_MEMBERS.find((m) => m.id === 'arun')!;
@@ -119,11 +121,20 @@ export function ArunHomeScreen({
     setIsLeaderboardOpen(false);
   };
 
+  const handleContinueHomeFromOverlay = useCallback(() => {
+    setShowCompletionOverlay(false);
+    setScreen({ kind: 'home' });
+    setIsMoreOpen(false);
+    setIsLeaderboardOpen(false);
+    setLocalFlourishEvent({ id: Date.now() });
+  }, []);
+
   const handleSendReply = (text: string) => {
-    if (!xpCollected && sentReplies.length === 0) {
-      setLocalFlourishEvent({ id: Date.now() });
-    }
+    const isFirstReward = !xpCollected && sentReplies.length === 0;
     onSendPriyaReply(text);
+    if (isFirstReward) {
+      setShowCompletionOverlay(true);
+    }
   };
 
   const waitingRows = [
@@ -469,6 +480,12 @@ export function ArunHomeScreen({
         open={isLeaderboardOpen}
         onClose={() => setIsLeaderboardOpen(false)}
         currentUserId="arun"
+      />
+
+      <TaskCompletionOverlay
+        open={showCompletionOverlay}
+        xpCollected={xpCollected}
+        onContinueHome={handleContinueHomeFromOverlay}
       />
 
       <MobileBottomNav
