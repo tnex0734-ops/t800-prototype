@@ -192,9 +192,7 @@ img {
   justify-content: center;
   padding: 12px 16px 16px;
   overflow-y: auto;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(182, 138, 75, 0.08), transparent 55%),
-    var(--t800-stone);
+  background: var(--t800-stone);
 }
 
 .mobile-stage-caption {
@@ -220,33 +218,13 @@ img {
   height: 844px;
   flex-shrink: 0;
   background: var(--t800-canvas);
-  border-radius: 44px;
-  border: 10px solid #1E1C19;
-  box-shadow:
-    0 28px 68px rgba(39, 37, 34, 0.24),
-    0 0 0 1px rgba(255, 252, 247, 0.14);
+  border-radius: 40px;
+  border: 8px solid var(--t800-ink);
+  box-shadow: 0 20px 52px rgba(39, 37, 34, 0.18);
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-}
-
-.phone-hardware-notch {
-  align-self: center;
-  width: 92px;
-  height: 18px;
-  margin-top: 8px;
-  margin-bottom: -4px;
-  border-radius: 999px;
-  background: #1E1C19;
-  flex-shrink: 0;
-  z-index: 30;
-}
-
-@media (max-width: 640px) {
-  .phone-hardware-notch {
-    display: none;
-  }
 }
 
 .phone-frame-clean {

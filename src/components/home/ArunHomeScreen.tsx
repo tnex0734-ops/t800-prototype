@@ -88,7 +88,7 @@ export function ArunHomeScreen({
     if (typeof window === 'undefined' || cleanViewport || window.innerWidth <= 640) return 1;
     return Math.min(
       1,
-      Math.max(0.62, Math.min((window.innerWidth - 48) / 412, (window.innerHeight - 118) / 866)),
+      Math.max(0.5, Math.min((window.innerWidth - 48) / 406, (window.innerHeight - 116) / 860)),
     );
   });
 
@@ -101,7 +101,7 @@ export function ArunHomeScreen({
       }
       const next = Math.min(
         1,
-        Math.max(0.62, Math.min((window.innerWidth - 48) / 412, (window.innerHeight - 118) / 866)),
+        Math.max(0.5, Math.min((window.innerWidth - 48) / 406, (window.innerHeight - 116) / 860)),
       );
       setDesktopScale(next);
     };
@@ -200,7 +200,6 @@ export function ArunHomeScreen({
           : undefined
       }
     >
-      {!cleanViewport && <div className="phone-hardware-notch" aria-hidden="true" />}
       {/* Main Content */}
       <main
         style={{
@@ -548,8 +547,8 @@ export function ArunHomeScreen({
         style={
           desktopScale < 1
             ? {
-                width: `${Math.round(410 * desktopScale)}px`,
-                height: `${Math.round(864 * desktopScale)}px`,
+                width: `${Math.round(406 * desktopScale)}px`,
+                height: `${Math.round(860 * desktopScale)}px`,
               }
             : undefined
         }
