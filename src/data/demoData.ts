@@ -164,6 +164,11 @@ export const POST_APPROVALS = {
   unspecifiedCount: 1,
 };
 
+export const XP_REWARD_CONFIG = {
+  /** Challenge brief omits per-action XP values; keep null so balance stays at 577 XP and shows "XP collected". */
+  replyAwardXp: null as number | null,
+};
+
 export const ASSETS = {
   xpDiya: '/assets/t800/xp-diya-emblem.png',
   achievementMedallion: '/assets/t800/achievement-medallion.png',
@@ -172,4 +177,9 @@ export const ASSETS = {
   metricFollowersMotif: '/assets/t800/metric-followers-motif.png',
   metricPostsMotif: '/assets/t800/metric-posts-motif.png',
   metricEngagementMotif: '/assets/t800/metric-engagement-motif.png',
+  taskGiftMarker: '/assets/t800/gamification/task-gift-marker.svg',
+  taskRewardGift: '/assets/t800/gamification/task-reward-gift.png',
+  xpStarToken: '/assets/t800/gamification/xp-star-token.png',
+  xpPillStar: '/assets/t800/gamification/xp-pill-star.svg',
+  completionCheck: '/assets/t800/gamification/completion-check.svg',
 } as const;

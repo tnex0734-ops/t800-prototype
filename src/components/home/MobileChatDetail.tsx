@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
-  CheckCircle2,
   Instagram,
   RotateCcw,
   Send,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
+  ASSETS,
   FEATURED_CUSTOMER_TASK,
   PRIYA_REPLY_SUGGESTIONS,
 } from '../../data/demoData';
@@ -17,21 +18,26 @@ interface MobileChatDetailProps {
   replySent: boolean;
   sentReplies: string[];
   remainingChatsCount: number;
+  xpCollected?: boolean;
   suggestionsAvailable?: boolean;
   onSendReply: (text: string) => void;
   onUndoSent: () => void;
   onBackToChats: () => void;
+  onBackHome?: () => void;
 }
 
 export function MobileChatDetail({
   replySent,
   sentReplies,
   remainingChatsCount,
+  xpCollected = false,
   suggestionsAvailable = true,
   onSendReply,
   onUndoSent,
   onBackToChats,
+  onBackHome,
 }: MobileChatDetailProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [draft, setDraft] = useState('');
   const [selectedSuggestionId, setSelectedSuggestionId] = useState<string | null>(null);
   const [savedCustomDraft, setSavedCustomDraft] = useState<string | null>(null);
@@ -40,6 +46,13 @@ export function MobileChatDetail({
   const [isSending, setIsSending] = useState(false);
   const timerRef = useRef<number | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const threadRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (sentReplies.length > 0 && threadRef.current) {
+      threadRef.current.scrollTop = threadRef.current.scrollHeight;
+    }
+  }, [sentReplies.length]);
 
   const showSuggestions = suggestionsAvailable && !previewFallback;
   const activeSuggestion = PRIYA_REPLY_SUGGESTIONS.find(
@@ -111,6 +124,7 @@ export function MobileChatDetail({
     >
       {/* 1. Conversation header + 2. Scrollable customer message thread */}
       <div
+        ref={threadRef}
         style={{
           padding: '10px 16px',
           overflowY: 'auto',
@@ -240,57 +254,107 @@ export function MobileChatDetail({
           </div>
         ))}
 
-        {/* Local Demo Confirmation Banner */}
+        {/* Local Demo Confirmation Banner + Task Gift & XP Collected Cue */}
         {replySent && (
-          <div
+          <motion.div
             role="status"
             aria-live="polite"
+            initial={prefersReducedMotion ? false : { opacity: 0.88, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
             style={{
-              background: 'var(--t800-success-bg)',
+              background: 'var(--t800-task-reward-surface)',
+              border: '1px solid var(--t800-task-reward-border)',
               borderRadius: 'var(--t800-radius-card)',
-              padding: '10px 12px',
+              padding: '9px 12px',
               display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '8px',
+              flexDirection: 'column',
+              gap: '7px',
+              flexShrink: 0,
             }}
           >
-            <div style={{ minWidth: 0, flex: '1 1 180px' }}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  color: 'var(--t800-success-text)',
-                }}
-              >
-                <CheckCircle2 size={16} aria-hidden="true" />
-                <strong style={{ fontSize: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                <img
+                  src={ASSETS.completionCheck}
+                  alt=""
+                  aria-hidden="true"
+                  width={20}
+                  height={20}
+                  style={{ width: '20px', height: '20px' }}
+                />
+                <strong style={{ fontSize: '14px', color: 'var(--t800-success-text)' }}>
                   Reply added to the conversation.
                 </strong>
               </div>
-              <p
-                style={{
-                  fontSize: '13px',
-                  color: 'var(--t800-ink-soft)',
-                  marginTop: '2px',
-                }}
-              >
+              {xpCollected && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    padding: '2px 8px',
+                    borderRadius: '999px',
+                    background: '#F4E6D0',
+                    border: '1px solid rgba(182, 138, 75, 0.35)',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: 'var(--t800-ink)',
+                  }}
+                >
+                  <img
+                    src={ASSETS.xpPillStar}
+                    alt=""
+                    aria-hidden="true"
+                    width={13}
+                    height={13}
+                    style={{ width: '13px', height: '13px' }}
+                  />
+                  <span>XP collected</span>
+                </span>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <motion.img
+                src={ASSETS.taskRewardGift}
+                alt=""
+                aria-hidden="true"
+                width={32}
+                height={32}
+                initial={prefersReducedMotion ? false : { scale: 0.78, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+                style={{ width: '32px', height: '32px', objectFit: 'contain', flexShrink: 0 }}
+              />
+              <p style={{ fontSize: '13px', color: 'var(--t800-ink-soft)', flex: 1 }}>
                 Saved locally — not sent to Instagram. {remainingChatsCount}{' '}
                 {remainingChatsCount === 1 ? 'chat' : 'chats'} waiting.
               </p>
             </div>
-            <button
-              type="button"
-              className="t800-btn t800-btn-secondary"
-              style={{ minHeight: '44px' }}
-              onClick={onUndoSent}
-            >
-              <RotateCcw size={15} aria-hidden="true" />
-              <span>Undo</span>
-            </button>
-          </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              {onBackHome && (
+                <button
+                  type="button"
+                  className="t800-btn t800-btn-primary"
+                  style={{ minHeight: '44px', flex: '1 1 auto' }}
+                  onClick={onBackHome}
+                >
+                  <span>Back to today&apos;s work</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className="t800-btn t800-btn-secondary"
+                style={{ minHeight: '44px' }}
+                onClick={onUndoSent}
+              >
+                <RotateCcw size={15} aria-hidden="true" />
+                <span>Undo</span>
+              </button>
+            </div>
+          </motion.div>
         )}
       </div>
 

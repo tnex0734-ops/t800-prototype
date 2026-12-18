@@ -85,7 +85,8 @@ export function MoreSheet({
             <button
               key={item.id}
               type="button"
-              className={`t800-more-item ${isActive ? 'is-active' : ''}`}
+              className={`t800-nav-item t800-more-item ${isActive ? 'is-active' : ''}`}
+              data-active={isActive ? 'true' : undefined}
               aria-current={isActive ? 'page' : undefined}
               onClick={() => {
                 onSelectModule(item.id);
@@ -94,7 +95,7 @@ export function MoreSheet({
             >
               <span className="t800-more-item-left">
                 <span className="t800-more-item-icon">
-                  <ModuleIcon id={item.id} size={20} />
+                  <ModuleIcon id={item.id} />
                 </span>
                 <span>
                   <span className="t800-more-item-label" style={{ display: 'block' }}>

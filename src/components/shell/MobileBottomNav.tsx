@@ -1,7 +1,6 @@
-import { LayoutGrid } from 'lucide-react';
 import { MODULES, MORE_MOBILE_MODULE_IDS, PRIMARY_MOBILE_MODULE_IDS } from '../../data/demoData';
 import type { ModuleId } from '../../types/t800';
-import { ModuleIcon } from './moduleIcons';
+import { ModuleIcon, MoreIcon } from './moduleIcons';
 import './MobileBottomNav.css';
 
 interface MobileBottomNavProps {
@@ -42,13 +41,14 @@ export function MobileBottomNav({
           <button
             key={item.id}
             type="button"
-            className={`t800-bottom-nav-btn ${isActive ? 'is-active' : ''}`}
+            className={`t800-nav-item t800-bottom-nav-btn ${isActive ? 'is-active' : ''}`}
+            data-active={isActive ? 'true' : undefined}
             aria-current={isActive ? 'page' : undefined}
             aria-label={accessibleLabel}
             onClick={() => onSelectModule(item.id)}
           >
             <span className="t800-bottom-nav-icon-wrap">
-              <ModuleIcon id={item.id} size={19} />
+              <ModuleIcon id={item.id} />
               {count !== undefined && count > 0 && (
                 <span className="t800-bottom-badge" aria-hidden="true">
                   {count}
@@ -62,7 +62,8 @@ export function MobileBottomNav({
 
       <button
         type="button"
-        className={`t800-bottom-nav-btn ${isMoreOpen || isMoreModuleActive ? 'is-active' : ''}`}
+        className={`t800-nav-item t800-bottom-nav-btn ${isMoreOpen || isMoreModuleActive ? 'is-active' : ''}`}
+        data-active={isMoreOpen || isMoreModuleActive ? 'true' : undefined}
         aria-expanded={isMoreOpen}
         aria-haspopup="dialog"
         aria-label={
@@ -73,7 +74,7 @@ export function MobileBottomNav({
         onClick={onToggleMore}
       >
         <span className="t800-bottom-nav-icon-wrap">
-          <LayoutGrid size={19} strokeWidth={1.9} aria-hidden="true" />
+          <MoreIcon />
         </span>
         <span>More</span>
       </button>

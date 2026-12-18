@@ -36,6 +36,8 @@ export function App() {
   // Single source of truth for all workspace & module counts (no backend)
   const [sentReplies, setSentReplies] = useState<string[]>([]);
   const [priyaDeferred, setPriyaDeferred] = useState(false);
+  const [xpRewardEvent, setXpRewardEvent] = useState<{ id: number } | null>(null);
+  const [priyaXpCollected, setPriyaXpCollected] = useState(false);
 
   const replySent = sentReplies.length > 0;
 
@@ -70,6 +72,8 @@ export function App() {
   const handleResetDemo = () => {
     setSentReplies([]);
     setPriyaDeferred(false);
+    setXpRewardEvent(null);
+    setPriyaXpCollected(false);
     setPostApproved(false);
     setRefreshCount(0);
     setEditedSchedule(POST_APPROVALS.featuredPost.scheduleLabel);
@@ -98,17 +102,30 @@ export function App() {
           replySent={replySent}
           sentReplies={sentReplies}
           priyaDeferred={priyaDeferred}
+          xpCollected={priyaXpCollected}
+          xpRewardEvent={xpRewardEvent}
           postApproved={postApproved}
           editedSchedule={editedSchedule}
           cleanViewport={cleanViewport}
           onSendPriyaReply={(text) => {
+            if (!priyaXpCollected && sentReplies.length === 0) {
+              setPriyaXpCollected(true);
+              setXpRewardEvent({ id: Date.now() });
+            }
             setSentReplies((prev) => [...prev, text]);
             setPriyaDeferred(false);
           }}
           onDeferPriya={() => setPriyaDeferred(true)}
           onRestorePriyaFromLater={() => setPriyaDeferred(false)}
           onUndoSent={() => {
-            setSentReplies((prev) => prev.slice(0, -1));
+            setSentReplies((prev) => {
+              const next = prev.slice(0, -1);
+              if (next.length === 0) {
+                setPriyaXpCollected(false);
+                setXpRewardEvent(null);
+              }
+              return next;
+            });
           }}
           onApprovePost={() => setPostApproved(true)}
           onResetApproval={() => setPostApproved(false)}

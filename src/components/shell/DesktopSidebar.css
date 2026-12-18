@@ -104,6 +104,7 @@
   justify-content: space-between;
   gap: 10px;
   color: var(--t800-surface);
+  --nav-icon-bg: var(--t800-ink);
   font-size: var(--t800-text-sm);
   font-weight: 500;
   text-align: left;
@@ -116,9 +117,21 @@
 }
 
 .t800-sidebar-item.is-active {
-  background: var(--t800-cinnabar);
-  color: #ffffff;
+  background: var(--t800-nav-active-row-dark);
+  color: var(--t800-nav-icon-active-on-dark);
+  --nav-icon-bg: var(--t800-nav-active-row-dark);
   font-weight: 600;
+}
+
+.t800-sidebar .t800-nav-icon {
+  width: var(--t800-nav-icon-size-desktop);
+  height: var(--t800-nav-icon-size-desktop);
+  color: var(--t800-nav-icon-idle-on-dark);
+}
+
+.t800-sidebar .t800-nav-item[aria-current="page"] .t800-nav-icon,
+.t800-sidebar .t800-nav-item[data-active="true"] .t800-nav-icon {
+  color: var(--t800-nav-icon-active-on-dark);
 }
 
 .t800-sidebar-item:focus-visible {

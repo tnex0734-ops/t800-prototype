@@ -61,7 +61,33 @@
   /* Motion timings */
   --t800-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --t800-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --t800-duration-press: 140ms;
+  --t800-duration-feedback: 180ms;
   --t800-duration-micro: 150ms;
   --t800-duration-state: 210ms;
   --t800-duration-sheet: 260ms;
+
+  /* Shared navigation icon tokens */
+  --t800-nav-icon-size-mobile: 23px;
+  --t800-nav-icon-size-desktop: 20px;
+  --t800-nav-icon-stroke: 1.7;
+  --t800-nav-icon-idle-on-light: #6D665F;
+  --t800-nav-icon-active-on-light: #A94330;
+  --t800-nav-icon-active-surface: #F2E4DE;
+  --t800-nav-icon-idle-on-dark: #B8BEC2;
+  --t800-nav-icon-active-on-dark: #FFFCF7;
+  --t800-nav-active-row-dark: #A94330;
+  --t800-nav-focus: #B68A4B;
+
+  /* Gamification tokens */
+  --t800-task-reward-surface: #FBF8F2;
+  --t800-task-reward-border: #E6D8C5;
+  --t800-xp-ring: rgba(182, 138, 75, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t800-duration-press: 1ms;
+    --t800-duration-feedback: 1ms;
+  }
 }

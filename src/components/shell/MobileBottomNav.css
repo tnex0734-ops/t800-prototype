@@ -20,10 +20,11 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  color: var(--t800-ink-soft);
+  color: var(--t800-nav-icon-idle-on-light);
   font-size: 11px;
   font-weight: 500;
   position: relative;
+  --nav-icon-bg: var(--t800-surface-raised);
   transition: color var(--t800-duration-micro) var(--t800-ease-out),
     background-color var(--t800-duration-micro) var(--t800-ease-out);
 }
@@ -34,9 +35,40 @@
 }
 
 .t800-bottom-nav-btn.is-active {
-  color: var(--t800-cinnabar);
+  color: var(--t800-nav-icon-active-on-light);
   font-weight: 700;
-  background: var(--t800-cinnabar-tint);
+  background: var(--t800-nav-icon-active-surface);
+  --nav-icon-bg: var(--t800-nav-icon-active-surface);
+}
+
+.t800-nav-icon {
+  display: block;
+  width: var(--t800-nav-icon-size-mobile);
+  height: var(--t800-nav-icon-size-mobile);
+  flex: 0 0 auto;
+  color: var(--t800-nav-icon-idle-on-light);
+  stroke: currentColor;
+  transition: transform var(--t800-duration-press) var(--t800-ease-out);
+}
+
+.t800-nav-item[aria-current="page"] .t800-nav-icon,
+.t800-nav-item[data-active="true"] .t800-nav-icon {
+  color: var(--t800-nav-icon-active-on-light);
+}
+
+.t800-nav-item:focus-visible {
+  outline: 2px solid var(--t800-nav-focus);
+  outline-offset: 2px;
+}
+
+.t800-nav-item:active .t800-nav-icon {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t800-nav-item:active .t800-nav-icon {
+    transform: none;
+  }
 }
 
 .t800-bottom-nav-icon-wrap {

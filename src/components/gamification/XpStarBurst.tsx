@@ -1,21 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Star } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ASSETS } from '../../data/demoData';
 
 export interface XpFlourishEvent {
   id: number;
 }
 
 interface XpStarBurstProps {
-  /** Visual-only completion flourish; never alters the numeric XP value. */
+  /** Single choreographed star-to-XP pill flight (260ms curved path) + pill ring pulse. */
   event: XpFlourishEvent | null;
 }
-
-const MOTES = [
-  { id: 'm1', startX: -64, startY: 54, midX: -28, midY: 16, delay: 0, size: 13 },
-  { id: 'm2', startX: -42, startY: 66, midX: -14, midY: 22, delay: 0.06, size: 11 },
-  { id: 'm3', startX: -76, startY: 42, midX: -32, midY: 10, delay: 0.11, size: 10 },
-];
 
 export function XpStarBurst({ event }: XpStarBurstProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -24,7 +18,7 @@ export function XpStarBurst({ event }: XpStarBurstProps) {
   useEffect(() => {
     if (!event) return;
     setActiveId(event.id);
-    const timer = window.setTimeout(() => setActiveId(null), prefersReducedMotion ? 220 : 620);
+    const timer = window.setTimeout(() => setActiveId(null), prefersReducedMotion ? 1600 : 2200);
     return () => window.clearTimeout(timer);
   }, [event, prefersReducedMotion]);
 
@@ -38,44 +32,50 @@ export function XpStarBurst({ event }: XpStarBurstProps) {
             position: 'absolute',
             inset: 0,
             pointerEvents: 'none',
-            zIndex: 5,
+            zIndex: 10,
           }}
         >
-          {MOTES.map((mote) => (
-            <motion.span
-              key={mote.id}
-              initial={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, x: mote.startX, y: mote.startY, scale: 0.65 }
-              }
-              animate={
-                prefersReducedMotion
-                  ? { opacity: [0, 0.9, 0] }
-                  : {
-                      opacity: [0, 1, 1, 0],
-                      x: [mote.startX, mote.midX, 8, 12],
-                      y: [mote.startY, mote.midY, 10, 8],
-                      scale: [0.65, 1.1, 0.9, 0.55],
-                    }
-              }
-              exit={{ opacity: 0 }}
+          {/* Brass ring pulse on the XP pill */}
+          <motion.span
+            initial={prefersReducedMotion ? { opacity: 0.9 } : { opacity: 0.9, scale: 0.92 }}
+            animate={prefersReducedMotion ? { opacity: [0.9, 0] } : { opacity: [0.9, 0], scale: [0.92, 1.18] }}
+            transition={{ duration: prefersReducedMotion ? 0.18 : 0.36, delay: prefersReducedMotion ? 0 : 0.22 }}
+            style={{
+              position: 'absolute',
+              inset: '-4px',
+              borderRadius: '999px',
+              border: '2px solid var(--t800-xp-ring)',
+            }}
+          />
+
+          {/* Single lead brass star token curving from completed task into XP pill */}
+          {!prefersReducedMotion && (
+            <motion.img
+              src={ASSETS.xpStarToken}
+              alt=""
+              width={22}
+              height={22}
+              initial={{ opacity: 0, x: -72, y: 120, scale: 0.85 }}
+              animate={{
+                opacity: [0, 1, 1, 0],
+                x: [-72, -30, 8, 10],
+                y: [120, 44, 8, 6],
+                scale: [0.85, 1.1, 0.9, 0.55],
+              }}
               transition={{
-                duration: prefersReducedMotion ? 0.2 : 0.48,
-                delay: prefersReducedMotion ? 0 : mote.delay,
-                ease: [0.22, 1, 0.36, 1],
+                duration: 0.44,
+                ease: [0.23, 1, 0.32, 1],
               }}
               style={{
                 position: 'absolute',
                 left: 0,
                 top: 0,
-                color: 'var(--t800-brass)',
-                display: 'inline-flex',
+                width: '22px',
+                height: '22px',
+                objectFit: 'contain',
               }}
-            >
-              <Star size={mote.size} fill="currentColor" strokeWidth={1.5} />
-            </motion.span>
-          ))}
+            />
+          )}
         </span>
       )}
     </AnimatePresence>

@@ -1,10 +1,12 @@
 import { MessageCircle } from 'lucide-react';
+import { ASSETS } from '../../data/demoData';
 
 interface CustomerMessageCardProps {
   sender: string;
   message: string;
   messageCount: number;
   replySent: boolean;
+  xpCollected: boolean;
   remainingChatsCount: number;
   onReply: () => void;
   onOpenChats: () => void;
@@ -48,6 +50,7 @@ export function CustomerMessageCard({
   message,
   messageCount,
   replySent,
+  xpCollected,
   remainingChatsCount,
   onReply,
   onOpenChats,
@@ -63,9 +66,9 @@ export function CustomerMessageCard({
         position: 'relative',
         overflow: 'hidden',
         flexShrink: 0,
-        background: 'var(--t800-surface)',
+        background: replySent ? 'var(--t800-task-reward-surface)' : 'var(--t800-surface)',
         border: replySent
-          ? '1px solid rgba(36, 87, 58, 0.28)'
+          ? '1px solid var(--t800-task-reward-border)'
           : '1px solid var(--t800-stone)',
         borderRadius: '20px',
         padding: '16px',
@@ -79,7 +82,7 @@ export function CustomerMessageCard({
         <>
           <SubtleConversationMotif />
 
-          {/* A. Sender and message-count row */}
+          {/* A. Sender and message-count row + static task gift cue */}
           <div
             style={{
               position: 'relative',
@@ -87,7 +90,7 @@ export function CustomerMessageCard({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '10px',
+              gap: '8px',
             }}
           >
             <div
@@ -132,26 +135,35 @@ export function CustomerMessageCard({
               </span>
             </div>
 
-            <span
-              className="tabular-nums"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '4px 10px',
-                borderRadius: '999px',
-                background: 'rgba(226, 217, 206, 0.45)',
-                border: '1px solid rgba(182, 138, 75, 0.24)',
-                fontSize: '12px',
-                fontWeight: 500,
-                color: 'var(--t800-ink-soft)',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
-            >
-              <MessageCircle size={13} aria-hidden="true" />
-              <span>{countLabel}</span>
-            </span>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+              <img
+                src={ASSETS.taskGiftMarker}
+                alt=""
+                aria-hidden="true"
+                width={18}
+                height={18}
+                style={{ width: '18px', height: '18px', objectFit: 'contain', flexShrink: 0 }}
+              />
+              <span
+                className="tabular-nums"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '4px 10px',
+                  borderRadius: '999px',
+                  background: 'rgba(226, 217, 206, 0.45)',
+                  border: '1px solid rgba(182, 138, 75, 0.24)',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: 'var(--t800-ink-soft)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <MessageCircle size={13} aria-hidden="true" />
+                <span>{countLabel}</span>
+              </span>
+            </div>
           </div>
 
           {/* B. Complete customer message */}
@@ -199,12 +211,63 @@ export function CustomerMessageCard({
         </>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--t800-success-text)' }}>
-            Reply recorded in this demo
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <img
+                src={ASSETS.completionCheck}
+                alt=""
+                aria-hidden="true"
+                width={22}
+                height={22}
+                style={{ width: '22px', height: '22px', objectFit: 'contain' }}
+              />
+              <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--t800-success-text)' }}>
+                Reply added in this demo
+              </span>
+            </div>
+            {xpCollected && (
+              <span
+                role="status"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '3px 9px',
+                  borderRadius: '999px',
+                  background: '#F4E6D0',
+                  border: '1px solid rgba(182, 138, 75, 0.35)',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: 'var(--t800-ink)',
+                }}
+              >
+                <img
+                  src={ASSETS.xpPillStar}
+                  alt=""
+                  aria-hidden="true"
+                  width={14}
+                  height={14}
+                  style={{ width: '14px', height: '14px' }}
+                />
+                <span>XP collected</span>
+              </span>
+            )}
           </div>
-          <p style={{ fontSize: '14px', color: 'var(--t800-ink-soft)' }}>
-            Saved locally for {safeSender} · {remainingChatsCount} chats still waiting.
-          </p>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <img
+              src={ASSETS.taskRewardGift}
+              alt=""
+              aria-hidden="true"
+              width={32}
+              height={32}
+              style={{ width: '32px', height: '32px', objectFit: 'contain', flexShrink: 0 }}
+            />
+            <p style={{ fontSize: '14px', color: 'var(--t800-ink-soft)' }}>
+              Saved locally for {safeSender} · {remainingChatsCount} chats waiting in queue.
+            </p>
+          </div>
+
           <button
             type="button"
             className="t800-btn t800-btn-secondary"

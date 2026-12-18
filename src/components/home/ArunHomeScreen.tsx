@@ -42,6 +42,8 @@ interface ArunHomeScreenProps {
   replySent: boolean;
   sentReplies: string[];
   priyaDeferred: boolean;
+  xpCollected: boolean;
+  xpRewardEvent: XpFlourishEvent | null;
   postApproved: boolean;
   editedSchedule: string;
   cleanViewport?: boolean;
@@ -63,6 +65,8 @@ export function ArunHomeScreen({
   replySent,
   sentReplies,
   priyaDeferred,
+  xpCollected,
+  xpRewardEvent,
   postApproved,
   editedSchedule,
   cleanViewport = false,
@@ -77,9 +81,10 @@ export function ArunHomeScreen({
   const [screen, setScreen] = useState<MobileScreenState>({ kind: 'home' });
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
-  const [flourishEvent, setFlourishEvent] = useState<XpFlourishEvent | null>(null);
+  const [localFlourishEvent, setLocalFlourishEvent] = useState<XpFlourishEvent | null>(null);
 
   const arun = TEAM_MEMBERS.find((m) => m.id === 'arun')!;
+  const activeXpEvent = xpRewardEvent ?? localFlourishEvent;
 
   const badgeOverrides: Partial<Record<ModuleId, number>> = {
     chats: pendingChatCount,
@@ -115,7 +120,9 @@ export function ArunHomeScreen({
   };
 
   const handleSendReply = (text: string) => {
-    setFlourishEvent({ id: Date.now() });
+    if (!xpCollected && sentReplies.length === 0) {
+      setLocalFlourishEvent({ id: Date.now() });
+    }
     onSendPriyaReply(text);
   };
 
@@ -206,7 +213,7 @@ export function ArunHomeScreen({
                   boxShadow: 'var(--t800-shadow-card)',
                 }}
               >
-                <XpStarBurst event={flourishEvent} />
+                <XpStarBurst event={activeXpEvent} />
                 <img
                   src={ASSETS.xpDiya}
                   alt=""
@@ -225,6 +232,20 @@ export function ArunHomeScreen({
                 >
                   {arun.xp} XP
                 </span>
+                {xpCollected && (
+                  <span
+                    role="status"
+                    aria-live="polite"
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      color: 'var(--t800-cinnabar)',
+                      marginLeft: '2px',
+                    }}
+                  >
+                    · collected
+                  </span>
+                )}
               </button>
             </header>
 
@@ -375,6 +396,7 @@ export function ArunHomeScreen({
               message={FEATURED_CUSTOMER_TASK.message}
               messageCount={1 + sentReplies.length}
               replySent={replySent}
+              xpCollected={xpCollected}
               remainingChatsCount={pendingChatCount}
               onReply={() => setScreen({ kind: 'chat-detail' })}
               onOpenChats={() => setScreen({ kind: 'chats-list' })}
@@ -400,9 +422,11 @@ export function ArunHomeScreen({
             replySent={replySent}
             sentReplies={sentReplies}
             remainingChatsCount={pendingChatCount}
+            xpCollected={xpCollected}
             onSendReply={handleSendReply}
             onUndoSent={onUndoSent}
             onBackToChats={() => setScreen({ kind: 'chats-list' })}
+            onBackHome={handleGoHome}
           />
         )}
 

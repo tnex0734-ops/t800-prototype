@@ -39,7 +39,8 @@ export function DesktopSidebar({
             <li key={item.id}>
               <button
                 type="button"
-                className={`t800-sidebar-item ${isActive ? 'is-active' : ''}`}
+                className={`t800-nav-item t800-sidebar-item ${isActive ? 'is-active' : ''}`}
+                data-active={isActive ? 'true' : undefined}
                 aria-current={isActive ? 'page' : undefined}
                 aria-label={
                   count && count > 0 && badgeDesc ? `${item.label}, ${badgeDesc}` : item.label
@@ -48,7 +49,7 @@ export function DesktopSidebar({
               >
                 <span className="t800-sidebar-item-left">
                   <span className="t800-sidebar-item-icon">
-                    <ModuleIcon id={item.id} size={18} />
+                    <ModuleIcon id={item.id} />
                   </span>
                   <span>{item.label}</span>
                 </span>
