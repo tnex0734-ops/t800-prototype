@@ -251,18 +251,32 @@ export function MobileChatsList({
             <CheckCircle2 size={16} aria-hidden="true" />
             <span>Reply recorded in this demo</span>
           </span>
-          <button
-            type="button"
-            onClick={onUndoSent}
-            style={{
-              minHeight: '44px',
-              padding: '0 10px',
-              fontWeight: 700,
-              color: 'var(--t800-success-text)',
-            }}
-          >
-            Undo
-          </button>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <button
+              type="button"
+              onClick={onOpenPriyaDetail}
+              style={{
+                minHeight: '44px',
+                padding: '0 10px',
+                fontWeight: 700,
+                color: 'var(--t800-cinnabar)',
+              }}
+            >
+              View
+            </button>
+            <button
+              type="button"
+              onClick={onUndoSent}
+              style={{
+                minHeight: '44px',
+                padding: '0 10px',
+                fontWeight: 700,
+                color: 'var(--t800-success-text)',
+              }}
+            >
+              Undo
+            </button>
+          </div>
         </div>
       )}
 

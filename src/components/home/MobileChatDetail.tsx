@@ -41,12 +41,20 @@ export function MobileChatDetail({
   const [draft, setDraft] = useState('');
   const [selectedSuggestionId, setSelectedSuggestionId] = useState<string | null>(null);
   const [savedCustomDraft, setSavedCustomDraft] = useState<string | null>(null);
-  const [previewFallback, setPreviewFallback] = useState(false);
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const timerRef = useRef<number | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const threadRef = useRef<HTMLDivElement | null>(null);
+
+  const totalMessages = 1 + sentReplies.length;
+  const senderInitial = FEATURED_CUSTOMER_TASK.handle.charAt(0).toUpperCase();
+
+  const activeSuggestion = PRIYA_REPLY_SUGGESTIONS.find(
+    (item) => item.id === selectedSuggestionId,
+  );
+  const isEditedFromSuggestion =
+    Boolean(activeSuggestion) && draft !== activeSuggestion?.text;
 
   useEffect(() => {
     if (sentReplies.length > 0 && threadRef.current) {
@@ -54,12 +62,12 @@ export function MobileChatDetail({
     }
   }, [sentReplies.length]);
 
-  const showSuggestions = suggestionsAvailable && !previewFallback;
-  const activeSuggestion = PRIYA_REPLY_SUGGESTIONS.find(
-    (item) => item.id === selectedSuggestionId,
-  );
-  const isEditedFromSuggestion =
-    Boolean(activeSuggestion) && draft !== activeSuggestion?.text;
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 104)}px`;
+  }, [draft]);
 
   useEffect(() => {
     return () => {
@@ -79,7 +87,7 @@ export function MobileChatDetail({
 
     setDraft(suggestion.text);
     setSelectedSuggestionId(suggestion.id);
-    if (validationError) setValidationError(null);
+    if (sendError) setSendError(null);
     textareaRef.current?.focus();
   };
 
@@ -91,23 +99,29 @@ export function MobileChatDetail({
     textareaRef.current?.focus();
   };
 
+  const attemptLocalSend = (text: string) => {
+    setSendError(null);
+    setIsSending(true);
+    timerRef.current = window.setTimeout(() => {
+      try {
+        onSendReply(text);
+        setIsSending(false);
+        setDraft('');
+        setSelectedSuggestionId(null);
+        setSavedCustomDraft(null);
+      } catch {
+        setIsSending(false);
+        setSendError('Could not save reply locally. Your draft is kept.');
+      }
+    }, 150);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isSending) return;
     const trimmed = draft.trim();
-    if (!trimmed) {
-      setValidationError('Enter a reply before sending.');
-      return;
-    }
-    setValidationError(null);
-    setIsSending(true);
-    timerRef.current = window.setTimeout(() => {
-      setIsSending(false);
-      setDraft('');
-      setSelectedSuggestionId(null);
-      setSavedCustomDraft(null);
-      onSendReply(trimmed);
-    }, 180);
+    if (!trimmed) return;
+    attemptLocalSend(trimmed);
   };
 
   const canSend = !isSending && draft.trim().length > 0;
@@ -118,33 +132,24 @@ export function MobileChatDetail({
         flex: 1,
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'space-between',
         minHeight: 0,
+        background: 'var(--t800-canvas)',
       }}
     >
-      {/* 1. Conversation header + 2. Scrollable customer message thread */}
-      <div
-        ref={threadRef}
+      {/* A. Pinned Conversation Header */}
+      <header
         style={{
-          padding: '10px 16px',
-          overflowY: 'auto',
+          background: 'var(--t800-surface)',
+          borderBottom: '1px solid rgba(39, 37, 34, 0.1)',
+          padding: '8px 12px',
           display: 'flex',
-          flexDirection: 'column',
-          gap: '10px',
-          flex: 1,
-          minHeight: 0,
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+          flexShrink: 0,
         }}
       >
-        {/* Conversation header */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            paddingBottom: '8px',
-            borderBottom: '1px solid rgba(39, 37, 34, 0.1)',
-          }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
           <button
             type="button"
             onClick={onBackToChats}
@@ -152,6 +157,7 @@ export function MobileChatDetail({
             style={{
               width: '44px',
               height: '44px',
+              marginLeft: '-6px',
               borderRadius: '10px',
               display: 'grid',
               placeItems: 'center',
@@ -161,13 +167,38 @@ export function MobileChatDetail({
           >
             <ArrowLeft size={20} aria-hidden="true" />
           </button>
+
+          <span
+            aria-hidden="true"
+            style={{
+              width: '34px',
+              height: '34px',
+              borderRadius: '999px',
+              background: 'var(--t800-cinnabar-tint)',
+              border: '1px solid rgba(169, 67, 48, 0.22)',
+              color: 'var(--t800-cinnabar)',
+              fontFamily: 'var(--t800-font-display)',
+              fontSize: '14px',
+              fontWeight: 700,
+              display: 'grid',
+              placeItems: 'center',
+              flexShrink: 0,
+            }}
+          >
+            {senderInitial}
+          </span>
+
           <div style={{ minWidth: 0 }}>
             <h2
               style={{
-                fontSize: '18px',
+                fontFamily: 'var(--t800-font-display)',
+                fontSize: '16px',
                 fontWeight: 700,
                 lineHeight: 1.2,
                 color: 'var(--t800-ink)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
               }}
             >
               {FEATURED_CUSTOMER_TASK.handle}
@@ -176,128 +207,177 @@ export function MobileChatDetail({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '5px',
-                fontSize: '13px',
+                gap: '4px',
+                fontSize: '12px',
                 color: 'var(--t800-info-text)',
                 fontWeight: 500,
               }}
             >
-              <Instagram size={13} aria-hidden="true" />
+              <Instagram size={12} aria-hidden="true" />
               <span>{FEATURED_CUSTOMER_TASK.channel}</span>
             </div>
           </div>
         </div>
 
-        {/* Full Incoming Customer Message */}
-        <div
+        <span
+          className="tabular-nums"
           style={{
-            background: 'var(--t800-surface-raised)',
-            border: 'var(--t800-border)',
-            borderRadius: 'var(--t800-radius-card)',
-            padding: '12px 14px',
+            fontSize: '12px',
+            fontWeight: 500,
+            color: 'var(--t800-ink-soft)',
+            flexShrink: 0,
           }}
         >
-          <div
-            style={{
-              fontSize: '12px',
-              color: 'var(--t800-ink-soft)',
-              marginBottom: '3px',
-            }}
-          >
-            Customer message
-          </div>
-          <p
-            style={{
-              fontSize: '15px',
-              lineHeight: 1.42,
-              fontWeight: 500,
-              color: 'var(--t800-ink)',
-            }}
-          >
-            “{FEATURED_CUSTOMER_TASK.message}”
-          </p>
-        </div>
+          {totalMessages} {totalMessages === 1 ? 'message' : 'messages'}
+        </span>
+      </header>
 
-        {/* Sent Demo Replies in Thread */}
-        {sentReplies.map((replyText, index) => (
-          <div
-            key={`${index}-${replyText.slice(0, 16)}`}
+      {/* B. Scrollable Message Thread */}
+      <div
+        ref={threadRef}
+        aria-label="Conversation thread"
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          padding: '14px 14px 12px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '10px',
+        }}
+      >
+        {/* Left-aligned Incoming Bubble */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-end',
+            gap: '8px',
+            alignSelf: 'flex-start',
+            maxWidth: '84%',
+          }}
+        >
+          <span
+            aria-hidden="true"
             style={{
-              alignSelf: 'flex-end',
-              maxWidth: '90%',
-              background: '#EFE7DA',
-              border: '1px solid rgba(39, 37, 34, 0.14)',
-              borderRadius: '14px',
-              padding: '10px 13px',
+              width: '26px',
+              height: '26px',
+              borderRadius: '999px',
+              background: 'var(--t800-cinnabar-tint)',
+              border: '1px solid rgba(169, 67, 48, 0.2)',
+              color: 'var(--t800-cinnabar)',
+              fontFamily: 'var(--t800-font-display)',
+              fontSize: '11px',
+              fontWeight: 700,
+              display: 'grid',
+              placeItems: 'center',
+              flexShrink: 0,
             }}
           >
-            <div
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                color: 'var(--t800-ink-soft)',
-                marginBottom: '2px',
-              }}
-            >
-              Your reply (demo)
-            </div>
+            {senderInitial}
+          </span>
+          <div
+            style={{
+              background: 'var(--t800-surface)',
+              border: '1px solid var(--t800-stone)',
+              borderRadius: '18px 18px 18px 4px',
+              padding: '11px 14px',
+            }}
+          >
             <p
               style={{
-                fontSize: '14px',
-                lineHeight: 1.4,
+                fontSize: '15px',
+                lineHeight: 1.42,
                 color: 'var(--t800-ink)',
                 overflowWrap: 'anywhere',
               }}
             >
-              {replyText}
+              {FEATURED_CUSTOMER_TASK.message}
             </p>
           </div>
-        ))}
+        </div>
 
-        {/* Local Demo Confirmation Banner + Task Gift & XP Collected Cue */}
-        {replySent && (
+        {/* Right-aligned Outgoing Bubbles */}
+        {sentReplies.map((replyText, index) => (
           <motion.div
-            role="status"
-            aria-live="polite"
-            initial={prefersReducedMotion ? false : { opacity: 0.88, y: 4 }}
+            key={`${index}-${replyText.slice(0, 16)}`}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
             style={{
-              background: 'var(--t800-task-reward-surface)',
-              border: '1px solid var(--t800-task-reward-border)',
-              borderRadius: 'var(--t800-radius-card)',
-              padding: '9px 12px',
+              alignSelf: 'flex-end',
+              maxWidth: '82%',
               display: 'flex',
               flexDirection: 'column',
-              gap: '7px',
-              flexShrink: 0,
+              alignItems: 'flex-end',
+              gap: '3px',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-                <img
-                  src={ASSETS.completionCheck}
-                  alt=""
-                  aria-hidden="true"
-                  width={20}
-                  height={20}
-                  style={{ width: '20px', height: '20px' }}
-                />
-                <strong style={{ fontSize: '14px', color: 'var(--t800-success-text)' }}>
-                  Reply added to the conversation.
-                </strong>
-              </div>
+            <div
+              style={{
+                background: 'var(--t800-cinnabar)',
+                color: '#FFFFFF',
+                borderRadius: '18px 18px 4px 18px',
+                padding: '11px 14px',
+              }}
+            >
+              <p
+                style={{
+                  fontSize: '15px',
+                  lineHeight: 1.42,
+                  color: '#FFFFFF',
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {replyText}
+              </p>
+            </div>
+            <span style={{ fontSize: '11px', color: 'var(--t800-ink-soft)', paddingRight: '4px' }}>
+              Sent in demo
+            </span>
+          </motion.div>
+        ))}
+
+        {/* Restrained Local Send Confirmation */}
+        {replySent && (
+          <div
+            role="status"
+            aria-live="polite"
+            style={{
+              alignSelf: 'stretch',
+              marginTop: '2px',
+              padding: '8px 10px',
+              borderRadius: '12px',
+              background: 'var(--t800-task-reward-surface)',
+              border: '1px solid var(--t800-task-reward-border)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              <img
+                src={ASSETS.completionCheck}
+                alt=""
+                aria-hidden="true"
+                width={17}
+                height={17}
+                style={{ width: '17px', height: '17px' }}
+              />
+              <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--t800-success-text)' }}>
+                Saved locally · {remainingChatsCount} {remainingChatsCount === 1 ? 'chat' : 'chats'} waiting
+              </span>
               {xpCollected && (
                 <span
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
-                    padding: '2px 8px',
+                    padding: '2px 7px',
                     borderRadius: '999px',
                     background: '#F4E6D0',
-                    border: '1px solid rgba(182, 138, 75, 0.35)',
-                    fontSize: '12px',
+                    fontSize: '11px',
                     fontWeight: 600,
                     color: 'var(--t800-ink)',
                   }}
@@ -306,120 +386,110 @@ export function MobileChatDetail({
                     src={ASSETS.xpPillStar}
                     alt=""
                     aria-hidden="true"
-                    width={13}
-                    height={13}
-                    style={{ width: '13px', height: '13px' }}
+                    width={12}
+                    height={12}
+                    style={{ width: '12px', height: '12px' }}
                   />
                   <span>XP collected</span>
                 </span>
               )}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <motion.img
-                src={ASSETS.taskRewardGift}
-                alt=""
-                aria-hidden="true"
-                width={32}
-                height={32}
-                initial={prefersReducedMotion ? false : { scale: 0.78, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-                style={{ width: '32px', height: '32px', objectFit: 'contain', flexShrink: 0 }}
-              />
-              <p style={{ fontSize: '13px', color: 'var(--t800-ink-soft)', flex: 1 }}>
-                Saved locally — not sent to Instagram. {remainingChatsCount}{' '}
-                {remainingChatsCount === 1 ? 'chat' : 'chats'} waiting.
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               {onBackHome && (
                 <button
                   type="button"
-                  className="t800-btn t800-btn-primary"
-                  style={{ minHeight: '44px', flex: '1 1 auto' }}
                   onClick={onBackHome}
+                  style={{
+                    minHeight: '44px',
+                    padding: '0 8px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: 'var(--t800-cinnabar)',
+                  }}
                 >
-                  <span>Back to today&apos;s work</span>
+                  Today&apos;s work
                 </button>
               )}
               <button
                 type="button"
-                className="t800-btn t800-btn-secondary"
-                style={{ minHeight: '44px' }}
                 onClick={onUndoSent}
+                aria-label="Undo demo reply"
+                style={{
+                  minHeight: '44px',
+                  padding: '0 8px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: 'var(--t800-ink-soft)',
+                }}
               >
-                <RotateCcw size={15} aria-hidden="true" />
+                <RotateCcw size={13} aria-hidden="true" />
                 <span>Undo</span>
               </button>
             </div>
-          </motion.div>
+          </div>
         )}
       </div>
 
-      {/* 3. All 3 Suggested replies stacked vertically + 4. Editable composer + 5. Send reply */}
-      <form
-        onSubmit={handleSubmit}
+      {/* C. Contextual Suggested Replies + D. Bottom-Anchored Composer */}
+      <div
         style={{
           background: 'var(--t800-surface)',
-          borderTop: 'var(--t800-border-strong)',
-          padding: '8px 14px 10px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
+          borderTop: '1px solid rgba(39, 37, 34, 0.1)',
           flexShrink: 0,
         }}
       >
-        {/* 3. Compact vertically stacked Suggested replies (no horizontal scroll) */}
-        <section aria-label="Suggested replies">
+        {/* C. Three Suggested Replies directly above composer */}
+        <section
+          aria-label="Suggested replies"
+          style={{
+            padding: '8px 12px 6px',
+            borderBottom: '1px solid rgba(39, 37, 34, 0.06)',
+          }}
+        >
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '8px',
-              marginBottom: '4px',
+              marginBottom: '5px',
             }}
           >
-            <span
-              style={{
-                fontSize: '13px',
-                fontWeight: 600,
-                color: 'var(--t800-ink)',
-              }}
-            >
+            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--t800-ink-soft)' }}>
               Suggested replies
             </span>
-
-            {suggestionsAvailable && (
+            {savedCustomDraft !== null && (
               <button
                 type="button"
-                onClick={() => setPreviewFallback((prev) => !prev)}
+                onClick={handleRestorePreviousDraft}
                 style={{
                   minHeight: '44px',
-                  padding: '0 6px',
-                  margin: '-10px 0',
+                  padding: '0 4px',
+                  margin: '-14px 0',
                   fontSize: '12px',
                   fontWeight: 600,
-                  color: 'var(--t800-ink-soft)',
+                  color: 'var(--t800-cinnabar)',
                   textDecoration: 'underline',
-                  textUnderlineOffset: '3px',
+                  textUnderlineOffset: '2px',
                 }}
               >
-                {previewFallback ? 'Show suggestions' : 'Preview fallback'}
+                Restore draft
               </button>
             )}
           </div>
 
-          {showSuggestions ? (
+          {suggestionsAvailable ? (
             <div
               role="group"
               aria-label="Three contextual reply choices"
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '6px',
+                gap: '5px',
               }}
             >
               {PRIYA_REPLY_SUGGESTIONS.map((suggestion) => {
@@ -437,46 +507,57 @@ export function MobileChatDetail({
                       borderRadius: '10px',
                       textAlign: 'left',
                       display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'center',
-                      gap: '1px',
-                      background: isSelected
-                        ? '#FBF4F1'
-                        : 'var(--t800-surface-raised)',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px',
+                      background: isSelected ? 'var(--t800-cinnabar-tint)' : 'var(--t800-canvas)',
                       border: isSelected
-                        ? '2px solid var(--t800-accent)'
-                        : '1px solid rgba(39, 37, 34, 0.16)',
+                        ? '1.5px solid var(--t800-cinnabar)'
+                        : '1px solid rgba(39, 37, 34, 0.12)',
                       color: 'var(--t800-ink)',
+                      transition:
+                        'background-color var(--t800-duration-micro) var(--t800-ease-out), border-color var(--t800-duration-micro) var(--t800-ease-out)',
                     }}
                   >
                     <span
                       style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                        fontSize: '13px',
-                        fontWeight: 700,
-                        color: isSelected
-                          ? 'var(--t800-accent)'
-                          : 'var(--t800-ink)',
+                        minWidth: 0,
+                        flex: 1,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '1px',
                       }}
                     >
-                      {isSelected && <Check size={13} aria-hidden="true" />}
-                      <span>{suggestion.intentLabel}</span>
+                      <span
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: 700,
+                          color: isSelected ? 'var(--t800-cinnabar)' : 'var(--t800-ink)',
+                          lineHeight: 1.2,
+                        }}
+                      >
+                        {suggestion.intentLabel}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: '12px',
+                          lineHeight: 1.25,
+                          color: 'var(--t800-ink-soft)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {suggestion.text}
+                      </span>
                     </span>
-                    <span
-                      style={{
-                        fontSize: '12px',
-                        lineHeight: 1.25,
-                        color: 'var(--t800-ink-soft)',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        width: '100%',
-                      }}
-                    >
-                      {suggestion.text}
-                    </span>
+                    {isSelected && (
+                      <Check
+                        size={15}
+                        aria-hidden="true"
+                        style={{ color: 'var(--t800-cinnabar)', flexShrink: 0 }}
+                      />
+                    )}
                   </button>
                 );
               })}
@@ -485,153 +566,124 @@ export function MobileChatDetail({
             <div
               role="status"
               style={{
-                background: 'var(--t800-surface-raised)',
-                border: '1px dashed rgba(39, 37, 34, 0.24)',
+                background: 'var(--t800-canvas)',
+                border: '1px dashed rgba(39, 37, 34, 0.22)',
                 borderRadius: '10px',
-                padding: '9px 12px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '10px',
+                padding: '9px 11px',
               }}
             >
-              <div>
-                <p
-                  style={{
-                    fontSize: '13px',
-                    fontWeight: 600,
-                    color: 'var(--t800-ink)',
-                  }}
-                >
-                  I couldn’t prepare a reliable suggestion for this message.
-                </p>
-                <p
-                  style={{
-                    fontSize: '12px',
-                    color: 'var(--t800-ink-soft)',
-                    marginTop: '2px',
-                  }}
-                >
-                  You can write your reply below.
-                </p>
-              </div>
-              {suggestionsAvailable && (
-                <button
-                  type="button"
-                  className="t800-btn t800-btn-secondary"
-                  style={{ minHeight: '44px', flexShrink: 0 }}
-                  onClick={() => setPreviewFallback(false)}
-                >
-                  Retry
-                </button>
-              )}
+              <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--t800-ink)' }}>
+                Suggestions unavailable right now.
+              </p>
+              <p style={{ fontSize: '12px', color: 'var(--t800-ink-soft)', marginTop: '2px' }}>
+                Write your reply below.
+              </p>
             </div>
           )}
         </section>
 
-        {/* 4. Permanently editable Your reply composer */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '8px',
-            }}
-          >
-            <label
-              htmlFor="chat-detail-reply-input"
-              style={{
-                fontSize: '14px',
-                fontWeight: 600,
-                color: 'var(--t800-ink)',
-              }}
-            >
-              Your reply
-            </label>
-            {savedCustomDraft !== null ? (
-              <button
-                type="button"
-                onClick={handleRestorePreviousDraft}
-                style={{
-                  minHeight: '44px',
-                  padding: '0 6px',
-                  margin: '-12px 0',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: 'var(--t800-accent)',
-                  textDecoration: 'underline',
-                  textUnderlineOffset: '3px',
-                }}
-              >
-                Restore previous draft
-              </button>
-            ) : (
-              <span style={{ fontSize: '12px', color: 'var(--t800-ink-soft)' }}>
-                {isEditedFromSuggestion
-                  ? 'Edited suggestion · Demo only'
-                  : 'Write your own reply · Demo only'}
-              </span>
-            )}
-          </div>
-
-          <textarea
-            ref={textareaRef}
-            id="chat-detail-reply-input"
-            rows={2}
-            value={draft}
-            disabled={isSending}
-            onChange={(e) => {
-              setDraft(e.target.value);
-              if (validationError) setValidationError(null);
-            }}
-            placeholder={`Write your own reply to ${FEATURED_CUSTOMER_TASK.handle}…`}
-            style={{
-              width: '100%',
-              minHeight: '56px',
-              padding: '8px 12px',
-              borderRadius: '10px',
-              border: validationError
-                ? '1.5px solid var(--t800-accent)'
-                : '1.5px solid rgba(39, 37, 34, 0.24)',
-              background: 'var(--t800-surface-raised)',
-              fontSize: '16px',
-              lineHeight: 1.38,
-              color: 'var(--t800-ink)',
-              resize: 'vertical',
-            }}
-          />
-
-          {validationError && (
+        {/* D. Bottom-Anchored Composer Dock */}
+        <form
+          onSubmit={handleSubmit}
+          style={{
+            padding: '8px 12px 10px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '6px',
+          }}
+        >
+          {sendError && (
             <div
               role="alert"
               style={{
-                fontSize: '13px',
-                color: 'var(--t800-accent)',
-                fontWeight: 500,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+                padding: '6px 10px',
+                borderRadius: '8px',
+                background: 'var(--t800-error-bg)',
+                color: 'var(--t800-error-text)',
+                fontSize: '12px',
+                fontWeight: 600,
               }}
             >
-              {validationError}
+              <span>{sendError}</span>
+              <button
+                type="button"
+                onClick={() => attemptLocalSend(draft.trim())}
+                style={{
+                  minHeight: '44px',
+                  padding: '0 6px',
+                  margin: '-10px 0',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  textDecoration: 'underline',
+                }}
+              >
+                Retry
+              </button>
             </div>
           )}
-        </div>
 
-        {/* 5. Send reply in lower thumb zone */}
-        <button
-          type="submit"
-          className="t800-btn t800-btn-primary"
-          disabled={!canSend}
-          style={{
-            width: '100%',
-            minHeight: '48px',
-            opacity: canSend ? 1 : 0.55,
-            cursor: canSend ? 'pointer' : 'not-allowed',
-          }}
-        >
-          <Send size={16} aria-hidden="true" />
-          <span>{isSending ? 'Saving demo reply…' : 'Send reply'}</span>
-        </button>
-      </form>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-end',
+              gap: '8px',
+            }}
+          >
+            <textarea
+              ref={textareaRef}
+              id="chat-detail-reply-input"
+              aria-label={`Message ${FEATURED_CUSTOMER_TASK.handle}`}
+              rows={1}
+              value={draft}
+              disabled={isSending}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                if (sendError) setSendError(null);
+              }}
+              placeholder={`Message ${FEATURED_CUSTOMER_TASK.handle}…`}
+              style={{
+                flex: 1,
+                minHeight: '44px',
+                maxHeight: '104px',
+                padding: '10px 14px',
+                borderRadius: '22px',
+                border: '1.5px solid rgba(39, 37, 34, 0.2)',
+                background: 'var(--t800-canvas)',
+                fontSize: '16px',
+                lineHeight: 1.38,
+                color: 'var(--t800-ink)',
+                resize: 'none',
+                overflowY: 'auto',
+              }}
+            />
+
+            <button
+              type="submit"
+              aria-label="Send reply"
+              disabled={!canSend}
+              style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '999px',
+                background: canSend ? 'var(--t800-cinnabar)' : 'var(--t800-stone)',
+                color: canSend ? '#FFFFFF' : 'var(--t800-ink-soft)',
+                display: 'grid',
+                placeItems: 'center',
+                flexShrink: 0,
+                cursor: canSend ? 'pointer' : 'not-allowed',
+                transition:
+                  'background-color var(--t800-duration-micro) var(--t800-ease-out), transform var(--t800-duration-press) var(--t800-ease-out)',
+              }}
+            >
+              <Send size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

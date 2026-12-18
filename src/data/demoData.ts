@@ -95,17 +95,17 @@ export const PRIYA_REPLY_SUGGESTIONS: ReplySuggestion[] = [
   {
     id: 'budget',
     intentLabel: 'Ask about budget',
-    text: 'Thanks for reaching out! We’ve noted approximately 60 pieces. Do you have a preferred budget per gift?',
+    text: 'Thanks for reaching out! Do you have a budget per piece in mind for the 60 return gifts?',
   },
   {
     id: 'style',
     intentLabel: 'Ask about style',
-    text: 'Thanks for considering us for the wedding. Do you have a style or design preference in mind for the return gifts?',
+    text: 'Do you have a preferred style or design for the wedding return gifts?',
   },
   {
     id: 'timing',
     intentLabel: 'Ask about timing',
-    text: 'We’d be happy to understand a little more about your requirement. When is the wedding, and by when would you need the gifts?',
+    text: 'When is the wedding? That will help us understand the timeline for the 60 pieces.',
   },
 ];
 
