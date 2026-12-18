@@ -198,7 +198,7 @@ img {
 }
 
 .mobile-stage-caption {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   font-size: var(--t800-text-xs);
   color: var(--t800-ink-soft);
   display: flex;
@@ -207,20 +207,46 @@ img {
   flex-shrink: 0;
 }
 
+.phone-stage-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .phone-frame {
-  box-sizing: border-box;
-  width: min(390px, 100%);
-  height: min(844px, calc(100dvh - 104px));
-  min-height: 520px;
-  max-width: 100%;
+  box-sizing: content-box;
+  width: 390px;
+  height: 844px;
+  flex-shrink: 0;
   background: var(--t800-canvas);
-  border-radius: 32px;
-  border: 6px solid var(--t800-ink);
-  box-shadow: 0 24px 64px rgba(39, 37, 34, 0.22);
+  border-radius: 44px;
+  border: 10px solid #1E1C19;
+  box-shadow:
+    0 28px 68px rgba(39, 37, 34, 0.24),
+    0 0 0 1px rgba(255, 252, 247, 0.14);
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.phone-hardware-notch {
+  align-self: center;
+  width: 92px;
+  height: 18px;
+  margin-top: 8px;
+  margin-bottom: -4px;
+  border-radius: 999px;
+  background: #1E1C19;
+  flex-shrink: 0;
+  z-index: 30;
+}
+
+@media (max-width: 640px) {
+  .phone-hardware-notch {
+    display: none;
+  }
 }
 
 .phone-frame-clean {

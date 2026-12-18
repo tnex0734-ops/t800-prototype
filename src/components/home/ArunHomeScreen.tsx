@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ChevronRight,
   Clock,
@@ -84,6 +84,31 @@ export function ArunHomeScreen({
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [showCompletionOverlay, setShowCompletionOverlay] = useState(false);
   const [localFlourishEvent, setLocalFlourishEvent] = useState<XpFlourishEvent | null>(null);
+  const [desktopScale, setDesktopScale] = useState<number>(() => {
+    if (typeof window === 'undefined' || cleanViewport || window.innerWidth <= 640) return 1;
+    return Math.min(
+      1,
+      Math.max(0.62, Math.min((window.innerWidth - 48) / 412, (window.innerHeight - 118) / 866)),
+    );
+  });
+
+  useEffect(() => {
+    if (cleanViewport) return;
+    const updateScale = () => {
+      if (window.innerWidth <= 640) {
+        setDesktopScale(1);
+        return;
+      }
+      const next = Math.min(
+        1,
+        Math.max(0.62, Math.min((window.innerWidth - 48) / 412, (window.innerHeight - 118) / 866)),
+      );
+      setDesktopScale(next);
+    };
+    updateScale();
+    window.addEventListener('resize', updateScale);
+    return () => window.removeEventListener('resize', updateScale);
+  }, [cleanViewport]);
 
   const arun = TEAM_MEMBERS.find((m) => m.id === 'arun')!;
   const activeXpEvent = xpRewardEvent ?? localFlourishEvent;
@@ -169,7 +194,13 @@ export function ArunHomeScreen({
       className={cleanViewport ? 'phone-frame phone-frame-clean' : 'phone-frame'}
       role="region"
       aria-label="Arun mobile workspace"
+      style={
+        !cleanViewport && desktopScale < 1
+          ? { transform: `scale(${desktopScale})`, transformOrigin: 'center center' }
+          : undefined
+      }
     >
+      {!cleanViewport && <div className="phone-hardware-notch" aria-hidden="true" />}
       {/* Main Content */}
       <main
         style={{
@@ -512,7 +543,19 @@ export function ArunHomeScreen({
         <span aria-hidden="true">·</span>
         <span className="tabular-nums">390 × 844 px</span>
       </div>
-      {phoneBody}
+      <div
+        className="phone-stage-slot"
+        style={
+          desktopScale < 1
+            ? {
+                width: `${Math.round(410 * desktopScale)}px`,
+                height: `${Math.round(864 * desktopScale)}px`,
+              }
+            : undefined
+        }
+      >
+        {phoneBody}
+      </div>
     </div>
   );
 }
