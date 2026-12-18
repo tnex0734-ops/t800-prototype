@@ -277,12 +277,23 @@ export function MobileChatDetail({
           </span>
           <div
             style={{
-              background: 'var(--t800-surface)',
-              border: '1px solid var(--t800-stone)',
+              background: '#FFFFFF',
+              border: '1px solid rgba(39, 37, 34, 0.18)',
+              boxShadow: '0 1px 4px rgba(39, 37, 34, 0.07)',
               borderRadius: '18px 18px 18px 4px',
               padding: '11px 14px',
             }}
           >
+            <div
+              style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                color: 'var(--t800-cinnabar)',
+                marginBottom: '3px',
+              }}
+            >
+              {FEATURED_CUSTOMER_TASK.handle}
+            </div>
             <p
               style={{
                 fontSize: '15px',
@@ -318,6 +329,7 @@ export function MobileChatDetail({
                 color: '#FFFFFF',
                 borderRadius: '18px 18px 4px 18px',
                 padding: '11px 14px',
+                boxShadow: '0 1px 4px rgba(39, 37, 34, 0.14)',
               }}
             >
               <p
@@ -331,8 +343,8 @@ export function MobileChatDetail({
                 {replyText}
               </p>
             </div>
-            <span style={{ fontSize: '11px', color: 'var(--t800-ink-soft)', paddingRight: '4px' }}>
-              Sent in demo
+            <span style={{ fontSize: '11px', fontWeight: 500, color: 'var(--t800-ink-soft)', paddingRight: '4px' }}>
+              You · Sent in demo
             </span>
           </motion.div>
         ))}
@@ -636,6 +648,7 @@ export function MobileChatDetail({
             <textarea
               ref={textareaRef}
               id="chat-detail-reply-input"
+              className="t800-chat-input"
               aria-label={`Message ${FEATURED_CUSTOMER_TASK.handle}`}
               rows={1}
               value={draft}
@@ -644,15 +657,16 @@ export function MobileChatDetail({
                 setDraft(e.target.value);
                 if (sendError) setSendError(null);
               }}
-              placeholder={`Message ${FEATURED_CUSTOMER_TASK.handle}…`}
+              placeholder={`Write a reply to ${FEATURED_CUSTOMER_TASK.handle}…`}
               style={{
                 flex: 1,
                 minHeight: '44px',
                 maxHeight: '104px',
                 padding: '10px 14px',
                 borderRadius: '22px',
-                border: '1.5px solid rgba(39, 37, 34, 0.2)',
-                background: 'var(--t800-canvas)',
+                border: '1.5px solid rgba(39, 37, 34, 0.34)',
+                background: '#FFFFFF',
+                boxShadow: 'inset 0 1px 2px rgba(39, 37, 34, 0.05)',
                 fontSize: '16px',
                 lineHeight: 1.38,
                 color: 'var(--t800-ink)',
@@ -669,7 +683,8 @@ export function MobileChatDetail({
                 width: '44px',
                 height: '44px',
                 borderRadius: '999px',
-                background: canSend ? 'var(--t800-cinnabar)' : 'var(--t800-stone)',
+                background: canSend ? 'var(--t800-cinnabar)' : '#E7E0D5',
+                border: canSend ? '1px solid var(--t800-cinnabar-deep)' : '1px solid rgba(39, 37, 34, 0.2)',
                 color: canSend ? '#FFFFFF' : 'var(--t800-ink-soft)',
                 display: 'grid',
                 placeItems: 'center',

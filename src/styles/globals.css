@@ -425,3 +425,9 @@ img {
   transform: scale(0.98);
   background: var(--t800-cinnabar-deep);
 }
+
+.t800-chat-input:focus {
+  outline: none;
+  border-color: var(--t800-cinnabar) !important;
+  box-shadow: 0 0 0 3px rgba(169, 67, 48, 0.14) !important;
+}
