@@ -223,7 +223,7 @@ export function TeamLeaderboardSheet({
                           className="tabular-nums"
                           style={{
                             minWidth: '24px',
-                            fontFamily: 'var(--t800-font-display)',
+                            fontFamily: 'var(--t800-font-ui)',
                             fontSize: '15px',
                             fontWeight: 700,
                             color: member.rank === 1 ? 'var(--t800-cinnabar)' : 'var(--t800-ink-soft)',
@@ -263,7 +263,7 @@ export function TeamLeaderboardSheet({
                       <div
                         className="tabular-nums"
                         style={{
-                          fontFamily: 'var(--t800-font-display)',
+                          fontFamily: 'var(--t800-font-ui)',
                           fontSize: '16px',
                           fontWeight: 700,
                           color: isCurrent ? 'var(--t800-cinnabar)' : 'var(--t800-ink)',

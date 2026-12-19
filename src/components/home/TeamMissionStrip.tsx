@@ -79,12 +79,12 @@ export function TeamMissionStrip({ onOpenLeaderboard }: TeamMissionStripProps) {
         flexShrink: 0,
         background: '#24221F',
         color: 'var(--t800-surface)',
-        borderRadius: '24px',
-        padding: '18px 18px 10px',
+        borderRadius: '22px',
+        padding: '13px 16px 6px',
         boxShadow: 'var(--t800-shadow-card)',
         display: 'flex',
         flexDirection: 'column',
-        gap: '14px',
+        gap: '9px',
       }}
     >
       <SteppedBlockPattern prefersReducedMotion={prefersReducedMotion} />
@@ -122,12 +122,12 @@ export function TeamMissionStrip({ onOpenLeaderboard }: TeamMissionStripProps) {
           <div
             className="tabular-nums"
             style={{
-              fontFamily: 'var(--t800-font-display)',
-              fontSize: '30px',
+              fontFamily: 'var(--t800-font-ui)',
+              fontSize: '26px',
               fontWeight: 700,
               color: 'var(--t800-surface)',
               lineHeight: 1.1,
-              marginTop: '3px',
+              marginTop: '2px',
             }}
           >
             {TEAM_MISSION.rewardDisplay}

@@ -9,10 +9,11 @@ import {
 import {
   ASSETS,
   FEATURED_CUSTOMER_TASK,
+  INITIAL_DECK_QUEUE,
   ORDER_ATTENTION,
   TEAM_MEMBERS,
 } from '../../data/demoData';
-import type { ModuleId } from '../../types/t800';
+import type { DeckCardId, ModuleId } from '../../types/t800';
 import { TaskCompletionOverlay } from '../gamification/TaskCompletionOverlay';
 import { TeamLeaderboardSheet } from '../gamification/TeamLeaderboardSheet';
 import { XpStarBurst, type XpFlourishEvent } from '../gamification/XpStarBurst';
@@ -84,6 +85,11 @@ export function ArunHomeScreen({
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [showCompletionOverlay, setShowCompletionOverlay] = useState(false);
   const [localFlourishEvent, setLocalFlourishEvent] = useState<XpFlourishEvent | null>(null);
+  const [deckQueue, setDeckQueue] = useState<DeckCardId[]>(INITIAL_DECK_QUEUE);
+
+  const handleSkipCardToBack = useCallback(() => {
+    setDeckQueue((prev) => (prev.length > 1 ? [...prev.slice(1), prev[0]] : prev));
+  }, []);
   const [desktopScale, setDesktopScale] = useState<number>(() => {
     if (typeof window === 'undefined' || cleanViewport || window.innerWidth <= 640) return 1;
     return Math.min(
@@ -206,10 +212,10 @@ export function ArunHomeScreen({
           flex: 1,
           overflowY: screen.kind === 'chat-detail' ? 'hidden' : 'auto',
           overflowX: 'hidden',
-          padding: screen.kind === 'home' ? '16px 16px 14px' : '0',
+          padding: screen.kind === 'home' ? '12px 16px 10px' : '0',
           display: 'flex',
           flexDirection: 'column',
-          gap: screen.kind === 'home' ? '14px' : '0',
+          gap: screen.kind === 'home' ? '10px' : '0',
         }}
       >
         {screen.kind === 'home' && (
@@ -226,9 +232,9 @@ export function ArunHomeScreen({
             >
               <h1
                 style={{
-                  fontSize: '23px',
+                  fontSize: '26px',
                   fontWeight: 700,
-                  lineHeight: 1.15,
+                  lineHeight: 1.12,
                   color: 'var(--t800-ink)',
                 }}
               >
@@ -246,26 +252,25 @@ export function ArunHomeScreen({
                   background: 'var(--t800-surface)',
                   border: 'var(--t800-border-brass)',
                   borderRadius: '999px',
-                  padding: '4px 11px 4px 7px',
+                  padding: '4px 12px 4px 8px',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '5px',
+                  gap: '6px',
                   flexShrink: 0,
-                  boxShadow: 'var(--t800-shadow-card)',
                 }}
               >
                 <XpStarBurst event={activeXpEvent} />
                 <img
-                  src={ASSETS.xpDiya}
+                  src={ASSETS.xpPillStar}
                   alt=""
-                  width={22}
-                  height={22}
-                  style={{ width: '22px', height: '22px', objectFit: 'contain' }}
+                  width={20}
+                  height={20}
+                  style={{ width: '20px', height: '20px', objectFit: 'contain' }}
                 />
                 <span
                   className="tabular-nums"
                   style={{
-                    fontFamily: 'var(--t800-font-display)',
+                    fontFamily: 'var(--t800-font-ui)',
                     fontSize: '14px',
                     fontWeight: 700,
                     color: 'var(--t800-ink)',
@@ -293,21 +298,20 @@ export function ArunHomeScreen({
             {/* 2. Highlighted Team Reward Card */}
             <TeamMissionStrip onOpenLeaderboard={() => setIsLeaderboardOpen(true)} />
 
-            {/* 3. Single Grouped "Today's work" Card */}
+            {/* 3. Single Grouped "Today's work" Card (hairline border, no heavy card shadow) */}
             <section
               aria-label="Today's work"
               style={{
                 flexShrink: 0,
                 background: 'var(--t800-surface-raised)',
-                border: 'var(--t800-border)',
+                border: '1px solid var(--t800-line)',
                 borderRadius: 'var(--t800-radius-card)',
-                boxShadow: 'var(--t800-shadow-card)',
                 overflow: 'hidden',
               }}
             >
               <div
                 style={{
-                  padding: '12px 14px 10px',
+                  padding: '9px 14px 8px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -316,7 +320,7 @@ export function ArunHomeScreen({
                 }}
               >
                 <div>
-                  <h2 style={{ fontSize: '17px', fontWeight: 700, color: 'var(--t800-ink)' }}>
+                  <h2 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--t800-ink)' }}>
                     Today&apos;s work
                   </h2>
                   <p
@@ -340,7 +344,7 @@ export function ArunHomeScreen({
                     key={row.id}
                     type="button"
                     className="t800-work-row"
-                    style={{ padding: '9px 14px', minHeight: '50px' }}
+                    style={{ padding: '7px 14px', minHeight: '44px' }}
                     onClick={row.onClick}
                     aria-label={`${row.label}, ${row.status}, ${row.ownerNote}`}
                   >
@@ -348,9 +352,9 @@ export function ArunHomeScreen({
                       <span
                         aria-hidden="true"
                         style={{
-                          width: '32px',
-                          height: '32px',
-                          borderRadius: '9px',
+                          width: '28px',
+                          height: '28px',
+                          borderRadius: '8px',
                           background: 'rgba(244, 240, 232, 0.85)',
                           border: '1px solid rgba(39, 37, 34, 0.08)',
                           color: 'var(--t800-ink-soft)',
@@ -362,10 +366,10 @@ export function ArunHomeScreen({
                         {row.icon}
                       </span>
                       <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', minWidth: 0 }}>
-                        <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--t800-ink)', lineHeight: 1.25 }}>
+                        <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--t800-ink)', lineHeight: 1.2 }}>
                           {row.label}
                         </span>
-                        <span style={{ fontSize: '12px', color: 'var(--t800-ink-soft)', lineHeight: 1.25 }}>
+                        <span style={{ fontSize: '12px', color: 'var(--t800-ink-soft)', lineHeight: 1.2 }}>
                           {row.ownerNote}
                         </span>
                       </span>
@@ -373,11 +377,11 @@ export function ArunHomeScreen({
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                       <span
                         className="tabular-nums"
-                        style={{ fontSize: '14px', fontWeight: 600, color: 'var(--t800-ink)' }}
+                        style={{ fontSize: '13px', fontWeight: 600, color: 'var(--t800-ink)' }}
                       >
                         {row.status}
                       </span>
-                      <ChevronRight size={17} color="var(--t800-ink-soft)" aria-hidden="true" />
+                      <ChevronRight size={16} color="var(--t800-ink-soft)" aria-hidden="true" />
                     </span>
                   </button>
                 ))}
@@ -387,8 +391,8 @@ export function ArunHomeScreen({
                   type="button"
                   className="t800-work-row"
                   style={{
-                    padding: '11px 14px',
-                    minHeight: '54px',
+                    padding: '8px 14px',
+                    minHeight: '46px',
                     borderBottom: 'none',
                     borderTop: '1px solid rgba(39, 37, 34, 0.12)',
                     background: 'rgba(244, 240, 232, 0.55)',
@@ -400,9 +404,9 @@ export function ArunHomeScreen({
                     <span
                       aria-hidden="true"
                       style={{
-                        width: '32px',
-                        height: '32px',
-                        borderRadius: '9px',
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '8px',
                         background: 'rgba(244, 230, 209, 0.75)',
                         border: '1px solid rgba(182, 138, 75, 0.24)',
                         color: 'var(--t800-waiting-text)',
@@ -411,37 +415,83 @@ export function ArunHomeScreen({
                         flexShrink: 0,
                       }}
                     >
-                      <ReceiptText size={17} strokeWidth={1.9} aria-hidden="true" />
+                      <ReceiptText size={16} strokeWidth={1.9} aria-hidden="true" />
                     </span>
                     <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', minWidth: 0 }}>
-                      <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--t800-ink)', lineHeight: 1.25 }}>
+                      <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--t800-ink)', lineHeight: 1.2 }}>
                         Orders
                       </span>
                       <span
                         className="tabular-nums"
-                        style={{ fontSize: '13px', fontWeight: 500, color: 'var(--t800-waiting-text)', lineHeight: 1.3 }}
+                        style={{ fontSize: '12px', fontWeight: 500, color: 'var(--t800-waiting-text)', lineHeight: 1.25 }}
                       >
                         {ORDER_ATTENTION.openCount} open · {ORDER_ATTENTION.advanceDueCount} advance due ·{' '}
                         {ORDER_ATTENTION.advanceDueOrderId}
                       </span>
                     </span>
                   </span>
-                  <ChevronRight size={17} color="var(--t800-ink-soft)" aria-hidden="true" />
+                  <ChevronRight size={16} color="var(--t800-ink-soft)" aria-hidden="true" />
                 </button>
               </div>
             </section>
 
-            {/* 4. Focused Customer Message + Thumb-Zone Reply CTA */}
-            <CustomerMessageCard
-              sender={FEATURED_CUSTOMER_TASK.handle}
-              message={FEATURED_CUSTOMER_TASK.message}
-              messageCount={1 + sentReplies.length}
-              replySent={replySent}
-              xpCollected={xpCollected}
-              remainingChatsCount={pendingChatCount}
-              onReply={() => setScreen({ kind: 'chat-detail' })}
-              onOpenChats={() => setScreen({ kind: 'chats-list' })}
-            />
+            {/* 4. "Your next move" — anchored at bottom right above Bottom Nav (Fitts's law + stacked deck) */}
+            <div
+              style={{
+                marginTop: 'auto',
+                paddingTop: '4px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '7px',
+                flexShrink: 0,
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '0 2px',
+                }}
+              >
+                <h2
+                  style={{
+                    fontSize: '15px',
+                    fontWeight: 700,
+                    color: 'var(--t800-ink)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <img
+                    src={ASSETS.nextAction}
+                    alt=""
+                    aria-hidden="true"
+                    width={16}
+                    height={16}
+                    style={{ width: '16px', height: '16px' }}
+                  />
+                  <span>Your next move</span>
+                </h2>
+                <span style={{ fontSize: '12px', color: 'var(--t800-ink-soft)' }}>
+                  {replySent ? 'Done' : 'Swipe left to skip'}
+                </span>
+              </div>
+              <CustomerMessageCard
+                activeCardId={deckQueue[0] ?? 'priya'}
+                queueLength={deckQueue.length}
+                sender={FEATURED_CUSTOMER_TASK.handle}
+                message={FEATURED_CUSTOMER_TASK.message}
+                messageCount={1 + sentReplies.length}
+                replySent={replySent}
+                xpCollected={xpCollected}
+                remainingChatsCount={pendingChatCount}
+                onReply={() => setScreen({ kind: 'chat-detail' })}
+                onOpenChats={() => setScreen({ kind: 'chats-list' })}
+                onSkipToBack={handleSkipCardToBack}
+              />
+            </div>
           </>
         )}
 

@@ -1,12 +1,28 @@
-import { useEffect, useRef } from 'react';
-import { CalendarClock, Check, CheckCircle2, Hash, Image as ImageIcon, Layers, Pencil, RotateCcw, X } from 'lucide-react';
+import { useRef } from 'react';
+import {
+  CalendarClock,
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Hash,
+  Layers,
+  Pencil,
+  RotateCcw,
+  X,
+} from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { POST_APPROVALS } from '../../data/demoData';
+import { POST_APPROVALS, SILVER_DIYA_PHOTOS } from '../../data/demoData';
+import { stepCarouselIndex, useDialogAccessibility } from './instagramHelpers';
 
 interface PostDetailsOverlayProps {
   open: boolean;
+  activePhotoIndex: number;
+  onSelectPhoto: (index: number) => void;
   postApproved: boolean;
+  isApproving: boolean;
   scheduleLabel: string;
+  demoCaption: string;
   reviewNote: string;
   onClose: () => void;
   onOpenEdit: () => void;
@@ -16,8 +32,12 @@ interface PostDetailsOverlayProps {
 
 export function PostDetailsOverlay({
   open,
+  activePhotoIndex,
+  onSelectPhoto,
   postApproved,
+  isApproving,
   scheduleLabel,
+  demoCaption,
   reviewNote,
   onClose,
   onOpenEdit,
@@ -25,29 +45,13 @@ export function PostDetailsOverlay({
   onResetApproval,
 }: PostDetailsOverlayProps) {
   const prefersReducedMotion = useReducedMotion();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
   const post = POST_APPROVALS.featuredPost;
+  const activePhoto = SILVER_DIYA_PHOTOS[activePhotoIndex] ?? SILVER_DIYA_PHOTOS[0];
+  const effectiveCaption = demoCaption.trim() || post.captionText || '';
 
-  useEffect(() => {
-    if (open) {
-      previousFocusRef.current = document.activeElement as HTMLElement | null;
-      const t = window.setTimeout(() => closeRef.current?.focus(), 20);
-      const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          onClose();
-        }
-      };
-      window.addEventListener('keydown', onKeyDown);
-      return () => {
-        window.clearTimeout(t);
-        window.removeEventListener('keydown', onKeyDown);
-      };
-    } else if (previousFocusRef.current) {
-      previousFocusRef.current.focus();
-      previousFocusRef.current = null;
-    }
-  }, [open, onClose]);
+  useDialogAccessibility(open, onClose, dialogRef, closeRef);
 
   return (
     <AnimatePresence>
@@ -57,56 +61,31 @@ export function PostDetailsOverlay({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 75,
-            display: 'grid',
-            placeItems: 'center',
-            padding: '24px',
-          }}
+          className="ig-modal-backdrop"
         >
           <button
             type="button"
             tabIndex={-1}
             aria-label="Close post details"
             onClick={onClose}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'rgba(39, 37, 34, 0.48)',
-              border: 'none',
-            }}
+            className="ig-modal-scrim"
           />
+
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="t800-post-details-title"
-            initial={prefersReducedMotion ? false : { scale: 0.97, opacity: 0.9 }}
+            initial={prefersReducedMotion ? false : { scale: 0.98, opacity: 0.92 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { scale: 0.97, opacity: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { scale: 0.98, opacity: 0 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-            style={{
-              position: 'relative',
-              zIndex: 1,
-              width: '100%',
-              maxWidth: '620px',
-              background: 'var(--t800-surface)',
-              borderRadius: 'var(--t800-radius-card)',
-              border: 'var(--t800-border-strong)',
-              boxShadow: 'var(--t800-shadow-overlay)',
-              padding: '24px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '18px',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-            }}
+            className="ig-post-modal"
           >
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
+            <div className="ig-modal-header">
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                  <h2 id="t800-post-details-title" style={{ fontSize: '22px', fontWeight: 700 }}>
+                <div className="ig-modal-title-group">
+                  <h2 id="t800-post-details-title" className="ig-modal-title">
                     {post.productName}
                   </h2>
                   {postApproved ? (
@@ -118,30 +97,21 @@ export function PostDetailsOverlay({
                     <span className="t800-badge t800-badge-waiting">Awaiting approval</span>
                   )}
                 </div>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '12px',
-                    flexWrap: 'wrap',
-                    marginTop: '6px',
-                    fontSize: '14px',
-                    color: 'var(--t800-ink-soft)',
-                  }}
-                >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+
+                <div className="ig-modal-meta-row">
+                  <span>
                     <CalendarClock size={15} aria-hidden="true" />
                     <span>{scheduleLabel}</span>
                   </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <span>
                     <Layers size={15} aria-hidden="true" />
                     <span>
                       {post.formatLabel} · {post.photoCount} photos
                     </span>
                   </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <span>
                     <Hash size={15} aria-hidden="true" />
-                    <span>{post.hashtagCount} hashtags</span>
+                    <span>{post.hashtagCount} hashtags included</span>
                   </span>
                 </div>
               </div>
@@ -151,79 +121,123 @@ export function PostDetailsOverlay({
                 type="button"
                 onClick={onClose}
                 aria-label="Close post details"
-                style={{
-                  width: '44px',
-                  height: '44px',
-                  borderRadius: 'var(--t800-radius-control)',
-                  display: 'grid',
-                  placeItems: 'center',
-                  color: 'var(--t800-ink-soft)',
-                  flexShrink: 0,
-                }}
+                className="ig-modal-close-btn"
               >
                 <X size={20} aria-hidden="true" />
               </button>
             </div>
 
-            {/* Three neutral photo slot placeholders */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--t800-ink)' }}>
-                Carousel photo slots ({post.photoCount})
+            {/* Large selected product image + carousel controls */}
+            <div className="ig-modal-carousel">
+              <div className="ig-modal-stage">
+                <img src={activePhoto.src} alt={activePhoto.alt} />
               </div>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                  gap: '10px',
-                }}
-              >
-                {[1, 2, 3].map((slot) => (
-                  <div
-                    key={slot}
-                    style={{
-                      background: 'var(--t800-canvas)',
-                      border: '1px dashed rgba(39, 37, 34, 0.25)',
-                      borderRadius: 'var(--t800-radius-control)',
-                      padding: '18px 10px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '6px',
-                      minHeight: '112px',
-                      textAlign: 'center',
-                    }}
-                  >
-                    <ImageIcon size={20} color="var(--t800-ink-soft)" aria-hidden="true" />
-                    <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--t800-ink)' }}>
-                      Photo {slot}
-                    </span>
-                  </div>
-                ))}
+
+              <div className="ig-modal-stage-meta">
+                <span className="tabular-nums">
+                  Photo {activePhotoIndex + 1} of {SILVER_DIYA_PHOTOS.length}
+                </span>
+                <span>Prototype demo imagery</span>
               </div>
-              <p style={{ fontSize: '12px', color: 'var(--t800-ink-soft)' }}>
-                Photo assets for {post.productName} are not attached to this sample.
-              </p>
+
+              <div className="ig-modal-thumb-row" role="group" aria-label="Select post photo">
+                <button
+                  type="button"
+                  className="ig-carousel-arrow"
+                  onClick={() =>
+                    onSelectPhoto(
+                      stepCarouselIndex(activePhotoIndex, -1, SILVER_DIYA_PHOTOS.length)
+                    )
+                  }
+                  aria-label="Previous photo"
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+
+                <div className="ig-modal-thumbs">
+                  {SILVER_DIYA_PHOTOS.map((photo, index) => {
+                    const isSelected = index === activePhotoIndex;
+                    return (
+                      <button
+                        key={photo.id}
+                        type="button"
+                        onClick={() => onSelectPhoto(index)}
+                        className={`ig-modal-thumb ${isSelected ? 'is-selected' : ''}`}
+                        aria-label={`Select ${photo.shortLabel}`}
+                        aria-pressed={isSelected}
+                      >
+                        <img src={photo.src} alt="" aria-hidden="true" />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  className="ig-carousel-arrow"
+                  onClick={() =>
+                    onSelectPhoto(
+                      stepCarouselIndex(activePhotoIndex, 1, SILVER_DIYA_PHOTOS.length)
+                    )
+                  }
+                  aria-label="Next photo"
+                >
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
-            {/* Caption metadata */}
-            <div
-              style={{
-                background: 'var(--t800-canvas)',
-                borderRadius: 'var(--t800-radius-control)',
-                padding: '14px',
-                border: 'var(--t800-border)',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '4px',
-              }}
-            >
+            {/* Caption & hashtags details on the same single overlay surface */}
+            <div className="ig-modal-caption-box">
               <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--t800-ink)' }}>
-                Caption · {post.hashtagCount} hashtags
+                Caption
               </div>
-              <p style={{ fontSize: '13px', color: 'var(--t800-ink-soft)' }}>
-                Caption text and hashtag strings are not included in this sample.
-              </p>
+              {effectiveCaption ? (
+                <p
+                  style={{
+                    fontSize: '14px',
+                    color: 'var(--t800-ink)',
+                    whiteSpace: 'pre-wrap',
+                    overflowWrap: 'anywhere',
+                    lineHeight: 1.45,
+                  }}
+                >
+                  {effectiveCaption}
+                </p>
+              ) : (
+                <p style={{ fontSize: '13px', color: 'var(--t800-ink-soft)' }}>
+                  Caption copy isn&apos;t included in the supplied sample data.
+                </p>
+              )}
+
+              <div
+                style={{
+                  marginTop: '8px',
+                  paddingTop: '8px',
+                  borderTop: '1px solid var(--t800-line)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '4px',
+                }}
+              >
+                <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--t800-ink)' }}>
+                  {post.hashtagCount} hashtags included
+                </div>
+                {post.hashtagNames && post.hashtagNames.length > 0 ? (
+                  <div className="ig-hashtag-tags">
+                    {post.hashtagNames.map((tag) => (
+                      <span key={tag} className="ig-hashtag-pill">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span style={{ fontSize: '13px', color: 'var(--t800-ink-soft)' }}>
+                    Hashtag names aren&apos;t supplied
+                  </span>
+                )}
+              </div>
+
               {reviewNote && (
                 <div style={{ fontSize: '13px', color: 'var(--t800-ink)', marginTop: '6px' }}>
                   <strong>Demo note:</strong> {reviewNote}
@@ -231,17 +245,7 @@ export function PostDetailsOverlay({
               )}
             </div>
 
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-                gap: '10px',
-                flexWrap: 'wrap',
-                paddingTop: '8px',
-                borderTop: '1px solid rgba(39, 37, 34, 0.08)',
-              }}
-            >
+            <div className="ig-modal-footer">
               <button
                 type="button"
                 className="t800-btn t800-btn-secondary"
@@ -264,9 +268,14 @@ export function PostDetailsOverlay({
                   <span>Undo</span>
                 </button>
               ) : (
-                <button type="button" className="t800-btn t800-btn-primary" onClick={onApprove}>
+                <button
+                  type="button"
+                  className="t800-btn t800-btn-primary"
+                  onClick={onApprove}
+                  disabled={isApproving}
+                >
                   <Check size={16} aria-hidden="true" />
-                  <span>Approve</span>
+                  <span>{isApproving ? 'Approving…' : 'Approve'}</span>
                 </button>
               )}
             </div>

@@ -3,10 +3,12 @@ import type {
   InstagramAccountMetrics,
   ModuleId,
   ModuleItem,
+  ProductPhotoItem,
   ReplySuggestion,
   ScheduledPostItem,
   TeamMemberXp,
   WaitingBreakdownItem,
+  WatchedBrandItem,
 } from '../types/t800';
 
 /**
@@ -136,13 +138,50 @@ export const INSTAGRAM_METRICS: InstagramAccountMetrics = {
 
 export const WATCHED_BRANDS: string[] = ['@brand_one', '@brand_two'];
 
+export const WATCHED_BRAND_ITEMS: WatchedBrandItem[] = [
+  {
+    handle: '@brand_one',
+    status: 'Watching',
+    monogram: 'B1',
+    description: 'Tracked reference handle',
+    markerAsset: '/assets/t800/brand-markers/brand-one.svg',
+  },
+  {
+    handle: '@brand_two',
+    status: 'Watching',
+    monogram: 'B2',
+    description: 'Tracked reference handle',
+    markerAsset: '/assets/t800/brand-markers/brand-two.svg',
+  },
+];
+
+export const SILVER_DIYA_PHOTOS: ProductPhotoItem[] = [
+  {
+    id: 'hero',
+    src: '/assets/t800/photography/silver-diya-pair-hero.png',
+    shortLabel: 'Photo 1',
+    alt: 'Silver diya pair festive arrangement — photo 1 of 3 (illustrative demo)',
+  },
+  {
+    id: 'angle-2',
+    src: '/assets/t800/photography/silver-diya-pair-angle-02.png',
+    shortLabel: 'Photo 2',
+    alt: 'Silver diya pair alternate angle — photo 2 of 3 (illustrative demo)',
+  },
+  {
+    id: 'engraving-detail',
+    src: '/assets/t800/photography/silver-diya-pair-engraving-detail-crop.png',
+    shortLabel: 'Photo 3',
+    alt: 'Silver diya pair engraving detail — photo 3 of 3 (illustrative demo)',
+  },
+];
+
 export const WATCH_FOCUS_OPTIONS: string[] = [
-  'Product launches',
-  'Campaigns and promotions',
-  'Product photography / creative direction',
-  'Seasonal and occasion collections',
-  'Content formats and storytelling',
-  'Offers / pricing communication',
+  'Product photography',
+  'New collections',
+  'Pricing and offers',
+  'Campaign presentation',
+  'Seasonal products',
 ];
 
 export const INITIAL_DECK_QUEUE: ('priya' | 'unseen-1' | 'unseen-2')[] = [
@@ -160,7 +199,9 @@ export const POST_APPROVALS = {
     formatLabel: 'Carousel',
     photoCount: 3,
     hashtagCount: 8,
-  } satisfies ScheduledPostItem,
+    captionText: null,
+    hashtagNames: null,
+  } as ScheduledPostItem,
   unspecifiedCount: 1,
 };
 
@@ -174,12 +215,23 @@ export const ASSETS = {
   achievementMedallion: '/assets/t800/achievement-medallion.png',
   teamRewardGift: '/assets/t800/team-reward-gift.png',
   streakLotusDiya: '/assets/t800/streak-lotus-diya.png',
-  metricFollowersMotif: '/assets/t800/metric-followers-motif.png',
-  metricPostsMotif: '/assets/t800/metric-posts-motif.png',
-  metricEngagementMotif: '/assets/t800/metric-engagement-motif.png',
+  followersOutline: '/assets/t800/analytics-microvisuals/followers-outline.svg',
+  postsGrid50: '/assets/t800/analytics-microvisuals/posts-grid-50.svg',
+  bestPostMedal: '/assets/t800/analytics-microvisuals/best-post-medal.svg',
+  approvalQueueTwo: '/assets/t800/analytics-microvisuals/approval-queue-two.svg',
+  filterIcon: '/assets/t800/analytics-icons/filter.svg',
+  brandOneMonogram: '/assets/t800/brand-markers/brand-one.svg',
+  brandTwoMonogram: '/assets/t800/brand-markers/brand-two.svg',
   taskGiftMarker: '/assets/t800/gamification/task-gift-marker.svg',
   taskRewardGift: '/assets/t800/gamification/task-reward-gift.png',
   xpStarToken: '/assets/t800/gamification/xp-star-token.png',
   xpPillStar: '/assets/t800/gamification/xp-pill-star.svg',
   completionCheck: '/assets/t800/gamification/completion-check.svg',
+  silverDiyaHero: '/assets/t800/photography/silver-diya-pair-hero.png',
+  silverDiyaAngle2: '/assets/t800/photography/silver-diya-pair-angle-02.png',
+  silverDiyaDetail: '/assets/t800/photography/silver-diya-pair-engraving-detail-crop.png',
+  aiSpark: '/assets/t800/components/ai-spark.svg',
+  nextAction: '/assets/t800/components/next-action.svg',
+  brushedSilver: '/assets/t800/textures/brushed-silver-subtle.png',
+  warmPaperGrain: '/assets/t800/textures/warm-paper-grain-tile.png',
 } as const;

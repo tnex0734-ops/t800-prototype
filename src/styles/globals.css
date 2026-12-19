@@ -20,14 +20,19 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1,
-h2,
-h3,
-h4 {
+h1 {
   margin: 0;
   font-family: var(--t800-font-display);
   color: var(--t800-ink);
   letter-spacing: -0.015em;
+}
+
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--t800-font-ui);
+  color: var(--t800-ink);
 }
 
 p {
@@ -78,7 +83,10 @@ img {
 /* Prototype studio outer shell */
 .proto-root {
   min-height: 100vh;
-  background: var(--t800-canvas);
+  background-color: var(--t800-canvas);
+  background-image: url('/assets/t800/textures/warm-paper-grain-tile.png');
+  background-repeat: repeat;
+  background-size: 280px 280px;
   display: flex;
   flex-direction: column;
 }

@@ -177,7 +177,7 @@ export function MobileChatDetail({
               background: 'var(--t800-cinnabar-tint)',
               border: '1px solid rgba(169, 67, 48, 0.22)',
               color: 'var(--t800-cinnabar)',
-              fontFamily: 'var(--t800-font-display)',
+              fontFamily: 'var(--t800-font-ui)',
               fontSize: '14px',
               fontWeight: 700,
               display: 'grid',
@@ -191,7 +191,7 @@ export function MobileChatDetail({
           <div style={{ minWidth: 0 }}>
             <h2
               style={{
-                fontFamily: 'var(--t800-font-display)',
+                fontFamily: 'var(--t800-font-ui)',
                 fontSize: '16px',
                 fontWeight: 700,
                 lineHeight: 1.2,
@@ -240,12 +240,27 @@ export function MobileChatDetail({
           flex: 1,
           minHeight: 0,
           overflowY: 'auto',
-          padding: '14px 14px 12px',
+          padding: '12px 14px 12px',
           display: 'flex',
           flexDirection: 'column',
           gap: '10px',
         }}
       >
+        {/* Grounded conversation divider (no fabricated date/timestamp) */}
+        <div
+          style={{
+            alignSelf: 'center',
+            padding: '3px 10px',
+            borderRadius: '999px',
+            background: 'rgba(216, 208, 197, 0.35)',
+            fontSize: '11px',
+            fontWeight: 600,
+            color: 'var(--t800-ink-soft)',
+          }}
+        >
+          Instagram DM · Customer request
+        </div>
+
         {/* Left-aligned Incoming Bubble */}
         <div
           style={{
@@ -265,7 +280,7 @@ export function MobileChatDetail({
               background: 'var(--t800-cinnabar-tint)',
               border: '1px solid rgba(169, 67, 48, 0.2)',
               color: 'var(--t800-cinnabar)',
-              fontFamily: 'var(--t800-font-display)',
+              fontFamily: 'var(--t800-font-ui)',
               fontSize: '11px',
               fontWeight: 700,
               display: 'grid',
@@ -471,8 +486,25 @@ export function MobileChatDetail({
               marginBottom: '5px',
             }}
           >
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--t800-ink-soft)' }}>
-              Suggested replies
+            <span
+              style={{
+                fontSize: '12px',
+                fontWeight: 600,
+                color: 'var(--t800-ink-soft)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+              }}
+            >
+              <img
+                src={ASSETS.aiSpark}
+                alt=""
+                aria-hidden="true"
+                width={13}
+                height={13}
+                style={{ width: '13px', height: '13px' }}
+              />
+              <span>Suggested replies</span>
             </span>
             {savedCustomDraft !== null && (
               <button

@@ -50,6 +50,21 @@ export interface ReplySuggestion {
 
 export type DeckCardId = 'priya' | 'unseen-1' | 'unseen-2';
 
+export interface WatchedBrandItem {
+  handle: '@brand_one' | '@brand_two';
+  status: 'Watching';
+  monogram: 'B1' | 'B2';
+  description: 'Tracked reference handle';
+  markerAsset: string;
+}
+
+export interface ProductPhotoItem {
+  id: string;
+  src: string;
+  shortLabel: string;
+  alt: string;
+}
+
 export interface BrandWatchConfig {
   focuses: string[];
   notes: string;
@@ -62,6 +77,8 @@ export interface ScheduledPostItem {
   formatLabel: string;
   photoCount: number;
   hashtagCount: number;
+  captionText?: string | null;
+  hashtagNames?: string[] | null;
 }
 
 export interface InstagramAccountMetrics {

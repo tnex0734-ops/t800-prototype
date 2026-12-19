@@ -1,55 +1,42 @@
 import { useEffect, useRef, useState } from 'react';
-import { Eye, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { WATCH_FOCUS_OPTIONS } from '../../data/demoData';
-import type { BrandWatchConfig } from '../../types/t800';
+import type { BrandWatchConfig, WatchedBrandItem } from '../../types/t800';
+import { useDialogAccessibility } from './instagramHelpers';
 
 interface WatchedBrandOverlayProps {
-  handle: string | null;
+  brand: WatchedBrandItem | null;
   config: BrandWatchConfig;
   onClose: () => void;
   onSave: (handle: string, nextConfig: BrandWatchConfig) => void;
 }
 
+/**
+ * Editable brand detail side drawer allowing Mohan to assign local watch focus
+ * options and optional notes without inventing brand intelligence or metrics.
+ */
 export function WatchedBrandOverlay({
-  handle,
+  brand,
   config,
   onClose,
   onSave,
 }: WatchedBrandOverlayProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const drawerRef = useRef<HTMLElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const [selectedFocuses, setSelectedFocuses] = useState<string[]>(config.focuses);
   const [notesDraft, setNotesDraft] = useState(config.notes);
 
   useEffect(() => {
-    if (handle) {
+    if (brand) {
       setSelectedFocuses(config.focuses);
       setNotesDraft(config.notes);
     }
-  }, [handle, config]);
+  }, [brand, config]);
 
-  useEffect(() => {
-    if (handle) {
-      previousFocusRef.current = document.activeElement as HTMLElement | null;
-      const t = window.setTimeout(() => closeRef.current?.focus(), 20);
-      const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          onClose();
-        }
-      };
-      window.addEventListener('keydown', onKeyDown);
-      return () => {
-        window.clearTimeout(t);
-        window.removeEventListener('keydown', onKeyDown);
-      };
-    } else if (previousFocusRef.current) {
-      previousFocusRef.current.focus();
-      previousFocusRef.current = null;
-    }
-  }, [handle, onClose]);
+  useDialogAccessibility(Boolean(brand), onClose, drawerRef, closeRef);
 
   const toggleFocus = (option: string) => {
     setSelectedFocuses((prev) =>
@@ -59,8 +46,8 @@ export function WatchedBrandOverlay({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!handle) return;
-    onSave(handle, {
+    if (!brand) return;
+    onSave(brand.handle, {
       focuses: selectedFocuses,
       notes: notesDraft.trim(),
     });
@@ -69,7 +56,7 @@ export function WatchedBrandOverlay({
 
   return (
     <AnimatePresence>
-      {handle && (
+      {brand && (
         <motion.div
           className="ig-brand-drawer-wrap"
           initial={{ opacity: 0 }}
@@ -80,17 +67,13 @@ export function WatchedBrandOverlay({
           <button
             type="button"
             tabIndex={-1}
-            aria-label="Close watched brand details"
+            aria-label="Close watched brand drawer"
             onClick={onClose}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'rgba(39, 37, 34, 0.44)',
-              border: 'none',
-            }}
+            className="ig-modal-scrim"
           />
 
           <motion.aside
+            ref={drawerRef}
             className="ig-brand-drawer"
             role="dialog"
             aria-modal="true"
@@ -102,26 +85,32 @@ export function WatchedBrandOverlay({
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               {/* Header */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '12px',
-                  paddingBottom: '14px',
-                  borderBottom: '1px solid rgba(39, 37, 34, 0.1)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Eye size={18} color="var(--t800-ink)" aria-hidden="true" />
-                  <div>
-                    <h2 id="t800-brand-detail-title" style={{ fontSize: '20px', fontWeight: 700 }}>
-                      {handle}
+              <div className="ig-brand-modal-header">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                  <img
+                    src={brand.markerAsset}
+                    alt=""
+                    aria-hidden="true"
+                    width={44}
+                    height={44}
+                    style={{ width: '44px', height: '44px', flexShrink: 0 }}
+                  />
+                  <div style={{ minWidth: 0 }}>
+                    <h2 id="t800-brand-detail-title" className="ig-brand-modal-handle">
+                      {brand.handle}
                     </h2>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                      <span className="t800-badge t800-badge-info">Watching</span>
-                      <span style={{ fontSize: '13px', color: 'var(--t800-ink-soft)' }}>
-                        Source: Instagram
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        marginTop: '4px',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <span className="t800-badge t800-badge-info">{brand.status}</span>
+                      <span style={{ fontSize: '12px', color: 'var(--t800-ink-soft)' }}>
+                        Tracked reference handle
                       </span>
                     </div>
                   </div>
@@ -131,16 +120,8 @@ export function WatchedBrandOverlay({
                   ref={closeRef}
                   type="button"
                   onClick={onClose}
-                  aria-label="Close watched brand details"
-                  style={{
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: 'var(--t800-radius-control)',
-                    display: 'grid',
-                    placeItems: 'center',
-                    color: 'var(--t800-ink-soft)',
-                    flexShrink: 0,
-                  }}
+                  aria-label="Close watched brand drawer"
+                  className="ig-modal-close-btn"
                 >
                   <X size={20} aria-hidden="true" />
                 </button>
@@ -151,7 +132,6 @@ export function WatchedBrandOverlay({
                 onSubmit={handleSubmit}
                 style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}
               >
-                {/* Watch focus categories */}
                 <fieldset
                   style={{
                     border: 'none',
@@ -159,53 +139,36 @@ export function WatchedBrandOverlay({
                     padding: 0,
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '6px',
+                    gap: '4px',
                   }}
                 >
                   <legend
                     style={{
-                      fontFamily: 'var(--t800-font-display)',
                       fontSize: '15px',
                       fontWeight: 600,
                       color: 'var(--t800-ink)',
                       marginBottom: '4px',
                     }}
                   >
-                    What are we watching for?
+                    Watch focus
                   </legend>
-                  <p style={{ fontSize: '13px', color: 'var(--t800-ink-soft)', marginBottom: '4px' }}>
-                    Select watch preferences for {handle} in this local demo.
+                  <p style={{ fontSize: '13px', color: 'var(--t800-ink-soft)', marginBottom: '6px' }}>
+                    Choose what Mohan wants to monitor for {brand.handle} in this demo.
                   </p>
 
-                  <div>
+                  <div className="ig-brand-focus-options">
                     {WATCH_FOCUS_OPTIONS.map((option) => {
                       const checked = selectedFocuses.includes(option);
                       return (
                         <label
                           key={option}
-                          style={{
-                            minHeight: '44px',
-                            padding: '8px 4px',
-                            borderBottom: '1px solid rgba(39, 37, 34, 0.08)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '10px',
-                            fontSize: '14px',
-                            fontWeight: checked ? 600 : 400,
-                            color: 'var(--t800-ink)',
-                            cursor: 'pointer',
-                          }}
+                          className={`ig-brand-focus-row ${checked ? 'is-checked' : ''}`}
                         >
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleFocus(option)}
-                            style={{
-                              width: '18px',
-                              height: '18px',
-                              accentColor: 'var(--t800-cinnabar)',
-                              flexShrink: 0,
-                            }}
+                            className="ig-popover-checkbox"
                           />
                           <span>{option}</span>
                         </label>
@@ -214,69 +177,41 @@ export function WatchedBrandOverlay({
                   </div>
                 </fieldset>
 
-                {/* Internal notes */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <label
                     htmlFor="brand-watch-notes"
                     style={{
-                      fontFamily: 'var(--t800-font-display)',
                       fontSize: '15px',
                       fontWeight: 600,
                       color: 'var(--t800-ink)',
                     }}
                   >
-                    Internal notes
+                    Notes
                   </label>
                   <textarea
                     id="brand-watch-notes"
                     rows={3}
                     value={notesDraft}
                     onChange={(e) => setNotesDraft(e.target.value)}
-                    placeholder="Add what the team wants to observe about this account…"
-                    style={{
-                      padding: '10px 12px',
-                      borderRadius: 'var(--t800-radius-control)',
-                      border: 'var(--t800-border-strong)',
-                      background: 'var(--t800-surface-raised)',
-                      fontSize: '14px',
-                      lineHeight: 1.4,
-                      resize: 'vertical',
-                    }}
+                    placeholder="Optional notes for what you want to watch..."
+                    className="ig-form-control"
+                    style={{ resize: 'vertical' }}
                   />
                 </div>
               </form>
-
-              {/* Observed information empty state */}
-              <div
-                style={{
-                  paddingTop: '14px',
-                  borderTop: '1px solid rgba(39, 37, 34, 0.1)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '4px',
-                }}
-              >
-                <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--t800-ink)' }}>
-                  Observed information
-                </h3>
-                <p style={{ fontSize: '14px', color: 'var(--t800-ink-soft)' }}>
-                  No brand posts or performance data supplied in this demo.
-                </p>
-              </div>
             </div>
 
-            {/* Footer actions */}
             <div
               style={{
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '10px',
                 paddingTop: '14px',
-                borderTop: '1px solid rgba(39, 37, 34, 0.1)',
+                borderTop: '1px solid var(--t800-line)',
               }}
             >
               <div style={{ fontSize: '12px', color: 'var(--t800-ink-soft)' }}>
-                Saved locally in this prototype session only.
+                Saved in local frontend demo state only.
               </div>
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button
@@ -293,7 +228,7 @@ export function WatchedBrandOverlay({
                   className="t800-btn t800-btn-primary"
                   style={{ flex: 2 }}
                 >
-                  Save watch preferences
+                  Save
                 </button>
               </div>
             </div>

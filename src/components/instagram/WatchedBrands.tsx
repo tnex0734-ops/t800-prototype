@@ -1,121 +1,192 @@
-import { ChevronRight, Eye } from 'lucide-react';
-import { WATCHED_BRANDS } from '../../data/demoData';
-import type { BrandWatchConfig } from '../../types/t800';
+import { ChevronRight, Search, X } from 'lucide-react';
+import { WATCHED_BRAND_ITEMS } from '../../data/demoData';
+import type { BrandWatchConfig, WatchedBrandItem } from '../../types/t800';
+import {
+  type BrandFocusFilter,
+  filterWatchedBrands,
+  hasBrandFocusConfigured,
+} from './instagramHelpers';
 
 interface WatchedBrandsProps {
   brandConfigs: Record<string, BrandWatchConfig>;
-  onSelectBrand: (handle: string) => void;
+  focusFilter: BrandFocusFilter;
+  searchQuery: string;
+  onChangeFocusFilter: (filter: BrandFocusFilter) => void;
+  onChangeQuery: (query: string) => void;
+  onResetFilters: () => void;
+  onSelectBrand: (brand: WatchedBrandItem) => void;
 }
 
-export function WatchedBrands({ brandConfigs, onSelectBrand }: WatchedBrandsProps) {
+export function WatchedBrands({
+  brandConfigs,
+  focusFilter,
+  searchQuery,
+  onChangeFocusFilter,
+  onChangeQuery,
+  onResetFilters,
+  onSelectBrand,
+}: WatchedBrandsProps) {
+  const filteredBrands = filterWatchedBrands(
+    WATCHED_BRAND_ITEMS,
+    brandConfigs,
+    focusFilter,
+    searchQuery
+  );
+
+  const focusSetCount = WATCHED_BRAND_ITEMS.filter((b) =>
+    hasBrandFocusConfigured(brandConfigs[b.handle])
+  ).length;
+  const needsFocusCount = WATCHED_BRAND_ITEMS.length - focusSetCount;
+  const isFiltered = focusFilter !== 'all' || searchQuery.trim().length > 0;
+
   return (
-    <section
-      aria-label="Brands we watch"
-      style={{
-        background: 'var(--t800-surface)',
-        border: 'var(--t800-border)',
-        borderRadius: 'var(--t800-radius-card)',
-        padding: '18px 20px 10px',
-        boxShadow: 'var(--t800-shadow-card)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '10px',
-      }}
-    >
-      <div>
-        <h2 style={{ fontSize: '17px', fontWeight: 600, color: 'var(--t800-ink)' }}>
-          Brands we watch
-        </h2>
-        <p style={{ fontSize: '13px', color: 'var(--t800-ink-soft)', marginTop: '2px' }}>
-          Tracked reference handles on Instagram
-        </p>
+    <section aria-labelledby="brands-watched-heading" className="ig-watched-card">
+      <div className="ig-watched-header-row">
+        <div>
+          <h2 id="brands-watched-heading" className="ig-watched-heading">
+            Brands we watch
+          </h2>
+          <p className="ig-watched-subtitle">Search and filter by watch focus</p>
+        </div>
+        <span className="ig-filter-summary tabular-nums" aria-live="polite">
+          {filteredBrands.length} of {WATCHED_BRAND_ITEMS.length}
+        </span>
       </div>
 
-      <ul
-        style={{
-          listStyle: 'none',
-          margin: 0,
-          padding: 0,
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        {WATCHED_BRANDS.map((handle) => {
-          const cfg = brandConfigs[handle];
-          const hasFocuses = Boolean(cfg && cfg.focuses.length > 0);
-          const hasNotes = Boolean(cfg && cfg.notes.trim().length > 0);
-          const summaryText = hasFocuses
-            ? cfg!.focuses.join(', ')
-            : hasNotes
-              ? `Note: ${cfg!.notes.trim()}`
-              : 'Watch focus not set';
-
-          return (
-            <li
-              key={handle}
-              style={{
-                borderTop: '1px solid rgba(39, 37, 34, 0.09)',
-              }}
+      {/* Handle search & focus-status filter */}
+      <div className="ig-brand-filters">
+        <div className="ig-brand-search-wrap">
+          <label htmlFor="watched-brands-search" className="sr-only">
+            Filter watched brands by handle
+          </label>
+          <Search size={15} className="ig-brand-search-icon" aria-hidden="true" />
+          <input
+            id="watched-brands-search"
+            type="search"
+            value={searchQuery}
+            onChange={(e) => onChangeQuery(e.target.value)}
+            placeholder="Filter @brand handle..."
+            className="ig-brand-search-input"
+          />
+          {searchQuery.length > 0 && (
+            <button
+              type="button"
+              className="ig-brand-search-clear"
+              onClick={() => onChangeQuery('')}
+              aria-label="Clear brand search"
             >
-              <button
-                type="button"
-                className="ig-brand-row"
-                onClick={() => onSelectBrand(handle)}
-                aria-label={`${handle}, ${summaryText} — configure`}
-              >
-                <span style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', minWidth: 0 }}>
-                  <Eye
-                    size={16}
-                    color="var(--t800-ink-soft)"
-                    aria-hidden="true"
-                    style={{ marginTop: '3px', flexShrink: 0 }}
-                  />
-                  <span style={{ minWidth: 0 }}>
-                    <span
-                      style={{
-                        display: 'block',
-                        fontSize: '15px',
-                        fontWeight: 600,
-                        color: 'var(--t800-ink)',
-                      }}
-                    >
-                      {handle}
-                    </span>
-                    <span
-                      style={{
-                        display: 'block',
-                        fontSize: '13px',
-                        color: hasFocuses || hasNotes ? 'var(--t800-ink)' : 'var(--t800-ink-soft)',
-                        marginTop: '2px',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {summaryText}
+              <X size={15} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        <div className="ig-filter-pills" role="group" aria-label="Filter brands by watch focus">
+          <button
+            type="button"
+            className={`ig-filter-chip ig-filter-chip--compact ${
+              focusFilter === 'all' ? 'is-all-active' : ''
+            }`}
+            aria-pressed={focusFilter === 'all'}
+            onClick={() => onChangeFocusFilter('all')}
+          >
+            All · {WATCHED_BRAND_ITEMS.length}
+          </button>
+
+          <button
+            type="button"
+            className={`ig-filter-chip ig-filter-chip--compact ${
+              focusFilter === 'focus-set' ? 'is-active' : ''
+            }`}
+            aria-pressed={focusFilter === 'focus-set'}
+            onClick={() => onChangeFocusFilter(focusFilter === 'focus-set' ? 'all' : 'focus-set')}
+          >
+            <span>Focus set</span>
+            {focusSetCount > 0 && <span className="tabular-nums">({focusSetCount})</span>}
+          </button>
+
+          <button
+            type="button"
+            className={`ig-filter-chip ig-filter-chip--compact ${
+              focusFilter === 'needs-focus' ? 'is-active' : ''
+            }`}
+            aria-pressed={focusFilter === 'needs-focus'}
+            onClick={() =>
+              onChangeFocusFilter(focusFilter === 'needs-focus' ? 'all' : 'needs-focus')
+            }
+          >
+            <span>Needs focus</span>
+            {needsFocusCount > 0 && focusSetCount > 0 && (
+              <span className="tabular-nums">({needsFocusCount})</span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {filteredBrands.length === 0 ? (
+        <div className="ig-brand-empty">
+          <p style={{ fontSize: '13px', fontWeight: 500, color: 'var(--t800-ink)' }}>
+            No brands match this search
+          </p>
+          {isFiltered && (
+            <button
+              type="button"
+              className="t800-btn t800-btn-secondary"
+              onClick={onResetFilters}
+            >
+              Reset filters
+            </button>
+          )}
+        </div>
+      ) : (
+        <ul className="ig-watched-list">
+          {filteredBrands.map((brand) => {
+            const cfg = brandConfigs[brand.handle];
+            const focuses = cfg?.focuses ?? [];
+            const hasFocus = focuses.length > 0;
+            const hasNotes = Boolean(cfg && cfg.notes.trim().length > 0);
+            const focusSummary = hasFocus ? focuses.join(', ') : 'Focus not set';
+
+            return (
+              <li key={brand.handle} className="ig-watched-item">
+                <button
+                  type="button"
+                  className="ig-brand-row"
+                  onClick={() => onSelectBrand(brand)}
+                  aria-label={`Inspect and configure watch focus for ${brand.handle}, ${brand.status}, ${focusSummary}`}
+                >
+                  <span className="ig-brand-leading">
+                    <img
+                      src={brand.markerAsset}
+                      alt=""
+                      aria-hidden="true"
+                      width={40}
+                      height={40}
+                      className="ig-brand-monogram"
+                    />
+                    <span className="ig-brand-copy">
+                      <span className="ig-brand-title-line">
+                        <strong className="ig-brand-handle">{brand.handle}</strong>
+                        <span className="ig-brand-status-dot" aria-hidden="true">
+                          ·
+                        </span>
+                        <span className="ig-brand-status">{brand.status}</span>
+                      </span>
+                      <span
+                        className={`ig-brand-focus-line ${hasFocus ? 'is-configured' : ''}`}
+                      >
+                        {focusSummary}
+                        {!hasFocus && hasNotes ? ' · Note added' : ''}
+                      </span>
                     </span>
                   </span>
-                </span>
 
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    flexShrink: 0,
-                    fontSize: '13px',
-                    fontWeight: 600,
-                    color: hasFocuses || hasNotes ? 'var(--t800-ink-soft)' : 'var(--t800-cinnabar)',
-                  }}
-                >
-                  <span>{hasFocuses || hasNotes ? 'Edit' : 'Configure'}</span>
-                  <ChevronRight size={16} aria-hidden="true" />
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+                  <ChevronRight size={18} className="ig-brand-chevron" aria-hidden="true" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </section>
   );
 }

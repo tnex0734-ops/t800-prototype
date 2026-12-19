@@ -5,6 +5,9 @@ export type TrendDirection = 'up' | 'down' | 'neutral';
 export interface TrendData {
   direction: TrendDirection;
   value?: string;
+  currentValue?: number;
+  previousValue?: number;
+  comparisonPeriod?: string;
   accessibleLabel: string;
   sourceLabel?: string;
 }
@@ -45,13 +48,20 @@ export function TrendIndicator({ trend }: TrendIndicatorProps) {
         whiteSpace: 'nowrap',
       }}
     >
-      {trend.direction === 'up' && <TrendingUp size={13} aria-hidden="true" />}
-      {trend.direction === 'down' && <TrendingDown size={13} aria-hidden="true" />}
-      {trend.direction === 'neutral' && <Minus size={13} aria-hidden="true" />}
+      {trend.direction === 'up' && <TrendingUp size={14} aria-hidden="true" />}
+      {trend.direction === 'down' && <TrendingDown size={14} aria-hidden="true" />}
+      {trend.direction === 'neutral' && <Minus size={14} aria-hidden="true" />}
 
-      {trend.value && <span className="tabular-nums">{trend.value}</span>}
-      {!trend.value && trend.direction === 'neutral' && (
-        <span style={{ fontWeight: 500 }}>No comparison data</span>
+      {trend.value ? (
+        <span className="tabular-nums">{trend.value}</span>
+      ) : (
+        <span>
+          {trend.direction === 'up'
+            ? 'Rise'
+            : trend.direction === 'down'
+              ? 'Dip'
+              : 'No comparison data'}
+        </span>
       )}
       {trend.sourceLabel && (
         <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--t800-ink-soft)' }}>

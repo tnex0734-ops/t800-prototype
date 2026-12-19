@@ -45,7 +45,7 @@
   border-radius: 9px;
   background: var(--t800-cinnabar);
   color: #ffffff;
-  font-family: var(--t800-font-display);
+  font-family: var(--t800-font-ui);
   font-weight: 700;
   font-size: 13px;
   letter-spacing: 0.02em;
@@ -61,7 +61,7 @@
 }
 
 .t800-brand-name {
-  font-family: var(--t800-font-display);
+  font-family: var(--t800-font-ui);
   font-weight: 700;
   font-size: 17px;
   color: var(--t800-surface);

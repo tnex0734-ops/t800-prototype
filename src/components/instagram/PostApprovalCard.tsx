@@ -2,17 +2,23 @@ import {
   CalendarClock,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Hash,
-  Image as ImageIcon,
   Layers,
   Pencil,
   RotateCcw,
 } from 'lucide-react';
-import { POST_APPROVALS } from '../../data/demoData';
+import { POST_APPROVALS, SILVER_DIYA_PHOTOS } from '../../data/demoData';
+import { stepCarouselIndex } from './instagramHelpers';
 
 interface PostApprovalCardProps {
+  activePhotoIndex: number;
+  onSelectPhoto: (index: number) => void;
   postApproved: boolean;
+  isApproving: boolean;
   editedSchedule: string;
+  demoCaption: string;
   reviewNote: string;
   onOpenDetails: () => void;
   onEdit: () => void;
@@ -21,8 +27,12 @@ interface PostApprovalCardProps {
 }
 
 export function PostApprovalCard({
+  activePhotoIndex,
+  onSelectPhoto,
   postApproved,
+  isApproving,
   editedSchedule,
+  demoCaption,
   reviewNote,
   onOpenDetails,
   onEdit,
@@ -30,29 +40,16 @@ export function PostApprovalCard({
   onResetApproval,
 }: PostApprovalCardProps) {
   const post = POST_APPROVALS.featuredPost;
+  const currentPhoto = SILVER_DIYA_PHOTOS[activePhotoIndex] ?? SILVER_DIYA_PHOTOS[0];
   const remainingAwaiting = postApproved
     ? POST_APPROVALS.totalAwaiting - 1
     : POST_APPROVALS.totalAwaiting;
+  const effectiveCaption = demoCaption.trim() || post.captionText || '';
 
   return (
-    <section
-      aria-label="Upcoming post approvals"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '14px',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--t800-ink)' }}>
+    <section aria-labelledby="upcoming-approvals-heading" className="ig-approvals-section">
+      <div className="ig-approvals-header">
+        <h2 id="upcoming-approvals-heading" className="ig-section-heading">
           Upcoming post approvals
         </h2>
         <span
@@ -65,255 +62,206 @@ export function PostApprovalCard({
         </span>
       </div>
 
-      {/* Featured Silver diya pair card */}
-      <article
-        className="ig-post-card"
-        style={{
-          border: postApproved
-            ? '1px solid rgba(36, 87, 58, 0.28)'
-            : 'var(--t800-border-strong)',
-        }}
-      >
-        {/* Clickable preview opening PostDetailsOverlay */}
-        <button
-          type="button"
-          onClick={onOpenDetails}
-          aria-label={`Open post details for ${post.productName}`}
-          style={{
-            background: 'var(--t800-canvas)',
-            border: '1px dashed rgba(39, 37, 34, 0.24)',
-            borderRadius: 'var(--t800-radius-control)',
-            padding: '14px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            minHeight: '204px',
-            textAlign: 'left',
-          }}
-        >
-          <div
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              fontSize: '12px',
-              fontWeight: 600,
-              color: 'var(--t800-ink-soft)',
-            }}
+      {/* Three-zone editorial featured approval card */}
+      <article className={`ig-post-card ${postApproved ? 'ig-post-card--approved' : ''}`}>
+        {/* Zone 1: Media & 3-photo carousel preview */}
+        <div className="ig-post-media-col">
+          <button
+            type="button"
+            className="ig-post-hero-trigger"
+            onClick={onOpenDetails}
+            aria-label={`View full details and photos for ${post.productName}`}
           >
-            <span>{post.formatLabel}</span>
-            <span className="tabular-nums">{post.photoCount} photos</span>
-          </div>
+            <img
+              src={currentPhoto.src}
+              alt={currentPhoto.alt}
+              className="ig-post-hero-img"
+            />
+            <span className="ig-post-photo-count tabular-nums">
+              {post.photoCount} photos
+            </span>
+          </button>
 
           <div
-            style={{
-              width: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              textAlign: 'center',
-              gap: '8px',
-              padding: '10px 4px',
-            }}
+            className="ig-carousel-controls"
+            role="group"
+            aria-label={`${post.productName} carousel photos`}
           >
-            <ImageIcon size={24} color="var(--t800-ink-soft)" aria-hidden="true" />
-            <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--t800-ink)' }}>
-              {post.productName}
-            </div>
-            <div style={{ fontSize: '12px', color: 'var(--t800-ink-soft)', lineHeight: 1.35 }}>
-              View 3 photo slots &amp; details
-            </div>
-          </div>
-
-          <div
-            aria-hidden="true"
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
-          >
-            <span
-              style={{
-                width: '18px',
-                height: '5px',
-                borderRadius: '999px',
-                background: 'var(--t800-ink)',
-              }}
-            />
-            <span
-              style={{
-                width: '6px',
-                height: '5px',
-                borderRadius: '999px',
-                background: 'var(--t800-silver)',
-              }}
-            />
-            <span
-              style={{
-                width: '6px',
-                height: '5px',
-                borderRadius: '999px',
-                background: 'var(--t800-silver)',
-              }}
-            />
-          </div>
-        </button>
-
-        {/* Post details and direct actions */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: '14px',
-          }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-                gap: '12px',
-                flexWrap: 'wrap',
-              }}
+            <button
+              type="button"
+              className="ig-carousel-arrow"
+              onClick={() =>
+                onSelectPhoto(stepCarouselIndex(activePhotoIndex, -1, SILVER_DIYA_PHOTOS.length))
+              }
+              aria-label="Previous post photo"
             >
-              <button
-                type="button"
-                onClick={onOpenDetails}
-                style={{
-                  textAlign: 'left',
-                  fontFamily: 'var(--t800-font-display)',
-                  fontSize: '21px',
-                  fontWeight: 700,
-                  color: 'var(--t800-ink)',
-                }}
-              >
-                {post.productName}
-              </button>
+              <ChevronLeft size={16} aria-hidden="true" />
+            </button>
+
+            <div className="ig-carousel-thumbs">
+              {SILVER_DIYA_PHOTOS.map((photo, index) => {
+                const isSelected = index === activePhotoIndex;
+                return (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    className={`ig-carousel-thumb ${isSelected ? 'is-selected' : ''}`}
+                    onClick={() => onSelectPhoto(index)}
+                    aria-label={`Show ${photo.shortLabel} of ${SILVER_DIYA_PHOTOS.length}`}
+                    aria-pressed={isSelected}
+                  >
+                    <img src={photo.src} alt="" aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              className="ig-carousel-arrow"
+              onClick={() =>
+                onSelectPhoto(stepCarouselIndex(activePhotoIndex, 1, SILVER_DIYA_PHOTOS.length))
+              }
+              aria-label="Next post photo"
+            >
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Zone 2: Post information */}
+        <div className="ig-post-info-col">
+          <div className="ig-post-copy">
+            <div className="ig-post-title-row">
+              <h3 className="ig-post-title">{post.productName}</h3>
 
               {postApproved && (
                 <span className="t800-badge t800-badge-success t800-check-pop">
                   <CheckCircle2 size={13} aria-hidden="true" />
-                  <span>Approved in demo · Not published</span>
+                  <span>Approved in demo</span>
                 </span>
               )}
             </div>
 
-            {/* Clean typographic metadata instead of duplicate pills */}
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px',
-                fontSize: '14px',
-                color: 'var(--t800-ink)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <CalendarClock size={15} color="var(--t800-ink-soft)" aria-hidden="true" />
+            <div className="ig-post-meta-list">
+              <div className="ig-post-meta-item">
+                <CalendarClock size={16} aria-hidden="true" />
                 <span>{editedSchedule}</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Layers size={15} color="var(--t800-ink-soft)" aria-hidden="true" />
+              <div className="ig-post-meta-item">
+                <Layers size={16} aria-hidden="true" />
                 <span>
                   {post.formatLabel} · {post.photoCount} photos
                 </span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Hash size={15} color="var(--t800-ink-soft)" aria-hidden="true" />
-                <span>Caption · {post.hashtagCount} hashtags</span>
-              </div>
             </div>
 
             {postApproved && (
-              <p style={{ fontSize: '13px', color: 'var(--t800-success-text)' }}>
-                Approved locally in this demo — not published to Instagram.
+              <p className="ig-post-status-note">
+                Approved in local demo preview — not published to Instagram.
               </p>
             )}
 
             {reviewNote && (
-              <div
-                style={{
-                  borderLeft: '2px solid var(--t800-brass)',
-                  paddingLeft: '10px',
-                  fontSize: '13px',
-                  color: 'var(--t800-ink)',
-                }}
-              >
+              <div className="ig-post-review-note">
                 <strong>Demo note:</strong> {reviewNote}
               </div>
             )}
           </div>
 
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '10px',
-              flexWrap: 'wrap',
-              paddingTop: '10px',
-              borderTop: '1px solid rgba(39, 37, 34, 0.08)',
-            }}
-          >
+          <div className="ig-post-info-footer">
             <button
               type="button"
               className="t800-btn t800-btn-ghost"
-              style={{ padding: '8px 10px', fontSize: '13px' }}
               onClick={onOpenDetails}
             >
               View details
             </button>
+          </div>
+        </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <button type="button" className="t800-btn t800-btn-secondary" onClick={onEdit}>
-                <Pencil size={15} aria-hidden="true" />
-                <span>Edit</span>
-              </button>
+        {/* Zone 3: Caption review & approval actions */}
+        <div className="ig-post-caption-col">
+          <div className="ig-caption-section">
+            <h4 className="ig-caption-heading">Caption</h4>
 
-              {postApproved ? (
+            {effectiveCaption ? (
+              <div className="ig-caption-present">
+                <p className="ig-caption-preview">{effectiveCaption}</p>
                 <button
                   type="button"
-                  className="t800-btn t800-btn-secondary"
-                  onClick={onResetApproval}
+                  className="ig-caption-link-btn"
+                  onClick={onOpenDetails}
                 >
-                  <RotateCcw size={15} aria-hidden="true" />
-                  <span>Undo</span>
+                  View full caption
                 </button>
+              </div>
+            ) : (
+              <p className="ig-caption-missing">
+                Caption copy isn&apos;t included in the supplied sample data.
+              </p>
+            )}
+
+            <div className="ig-hashtag-box">
+              <div className="ig-hashtag-count-row">
+                <Hash size={14} aria-hidden="true" />
+                <span className="tabular-nums">{post.hashtagCount} hashtags included</span>
+              </div>
+              {post.hashtagNames && post.hashtagNames.length > 0 ? (
+                <div className="ig-hashtag-tags">
+                  {post.hashtagNames.map((tag) => (
+                    <span key={tag} className="ig-hashtag-pill">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
               ) : (
-                <button type="button" className="t800-btn t800-btn-primary" onClick={onApprove}>
-                  <Check size={16} aria-hidden="true" />
-                  <span>Approve</span>
-                </button>
+                <span className="ig-hashtag-missing">Hashtag names aren&apos;t supplied</span>
               )}
             </div>
+          </div>
+
+          <div className="ig-post-actions-primary">
+            <button
+              type="button"
+              className="t800-btn t800-btn-secondary"
+              onClick={onEdit}
+            >
+              <Pencil size={15} aria-hidden="true" />
+              <span>Edit</span>
+            </button>
+
+            {postApproved ? (
+              <button
+                type="button"
+                className="t800-btn t800-btn-secondary"
+                onClick={onResetApproval}
+              >
+                <RotateCcw size={15} aria-hidden="true" />
+                <span>Undo</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="t800-btn t800-btn-primary"
+                onClick={onApprove}
+                disabled={isApproving}
+              >
+                <Check size={16} aria-hidden="true" />
+                <span>{isApproving ? 'Approving…' : 'Approve'}</span>
+              </button>
+            )}
           </div>
         </div>
       </article>
 
-      {/* Unspecified second awaiting post — lightweight hairline row */}
-      <div
-        style={{
-          padding: '10px 4px',
-          borderTop: '1px solid rgba(39, 37, 34, 0.1)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--t800-ink)' }}>
+      {/* Unspecified second pending post — truthful minimal row without invented details */}
+      <div className="ig-secondary-pending">
+        <span className="ig-secondary-pending-title">
           {POST_APPROVALS.unspecifiedCount} other post awaiting approval
         </span>
-        <span style={{ fontSize: '13px', color: 'var(--t800-ink-soft)' }}>
-          Schedule and media pending
+        <span className="ig-secondary-pending-sub">
+          Media, caption and schedule are not provided in the sample data.
         </span>
       </div>
     </section>
