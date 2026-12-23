@@ -94,10 +94,7 @@ export function ArunHomeScreen({
   }, []);
   const [desktopScale, setDesktopScale] = useState<number>(() => {
     if (typeof window === 'undefined' || cleanViewport || window.innerWidth <= 640) return 1;
-    return Math.min(
-      1,
-      Math.max(0.5, Math.min((window.innerWidth - 48) / 406, (window.innerHeight - 116) / 860)),
-    );
+    return Math.min(1, Math.max(0.5, (window.innerWidth - 32) / 400));
   });
 
   useEffect(() => {
@@ -107,10 +104,9 @@ export function ArunHomeScreen({
         setDesktopScale(1);
         return;
       }
-      const next = Math.min(
-        1,
-        Math.max(0.5, Math.min((window.innerWidth - 48) / 406, (window.innerHeight - 116) / 860)),
-      );
+      // Preserve crisp 1:1 390×844 logical viewport (400×854 outer frame) on desktop;
+      // allow vertical stage scroll rather than shrinking on shorter laptop viewports.
+      const next = Math.min(1, Math.max(0.5, (window.innerWidth - 32) / 400));
       setDesktopScale(next);
     };
     updateScale();
@@ -211,13 +207,96 @@ export function ArunHomeScreen({
           : undefined
       }
     >
+      {/* 1. Pinned Greeting & Personal XP Header (Home view) */}
+      {screen.kind === 'home' && (
+        <header
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            flexShrink: 0,
+            padding: '12px 16px 6px',
+            background: 'var(--t800-canvas)',
+            zIndex: 5,
+          }}
+        >
+          <h1
+            style={{
+              fontSize: '26px',
+              fontWeight: 700,
+              lineHeight: 1.12,
+              color: 'var(--t800-ink)',
+            }}
+          >
+            {/* unslop-anything-ignore welcome-back */}
+            Good morning, Arun
+          </h1>
+
+          <button
+            type="button"
+            onClick={() => setIsLeaderboardOpen(true)}
+            aria-label={`Personal XP: ${arun.xp} XP. Open team leaderboard`}
+            style={{
+              position: 'relative',
+              minHeight: '44px',
+              background: 'var(--t800-surface)',
+              border: 'var(--t800-border-brass)',
+              borderRadius: '999px',
+              padding: '4px 12px 4px 8px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              flexShrink: 0,
+            }}
+          >
+            <XpStarBurst event={activeXpEvent} />
+            <img
+              src={ASSETS.xpPillStar}
+              alt=""
+              width={20}
+              height={20}
+              style={{ width: '20px', height: '20px', objectFit: 'contain' }}
+            />
+            <span
+              className="tabular-nums"
+              style={{
+                fontFamily: 'var(--t800-font-ui)',
+                fontSize: '14px',
+                fontWeight: 700,
+                color: 'var(--t800-ink)',
+              }}
+            >
+              {arun.xp} XP
+            </span>
+            {xpCollected && (
+              <span
+                role="status"
+                aria-live="polite"
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  color: 'var(--t800-cinnabar)',
+                  marginLeft: '2px',
+                }}
+              >
+                · collected
+              </span>
+            )}
+          </button>
+        </header>
+      )}
+
       {/* Main Content */}
       <main
         style={{
           flex: 1,
+          minHeight: 0,
           overflowY: screen.kind === 'chat-detail' ? 'hidden' : 'auto',
           overflowX: 'hidden',
-          padding: screen.kind === 'home' ? '12px 16px 10px' : '0',
+          WebkitOverflowScrolling: 'touch',
+          overscrollBehaviorY: 'contain',
+          padding: screen.kind === 'home' ? '4px 16px 14px' : '0',
           display: 'flex',
           flexDirection: 'column',
           gap: screen.kind === 'home' ? '10px' : '0',
@@ -225,81 +304,6 @@ export function ArunHomeScreen({
       >
         {screen.kind === 'home' && (
           <>
-            {/* 1. Greeting and personal XP in main content */}
-            <header
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '10px',
-                flexShrink: 0,
-              }}
-            >
-              <h1
-                style={{
-                  fontSize: '26px',
-                  fontWeight: 700,
-                  lineHeight: 1.12,
-                  color: 'var(--t800-ink)',
-                }}
-              >
-                {/* unslop-anything-ignore welcome-back */}
-                Good morning, Arun
-              </h1>
-
-              <button
-                type="button"
-                onClick={() => setIsLeaderboardOpen(true)}
-                aria-label={`Personal XP: ${arun.xp} XP. Open team leaderboard`}
-                style={{
-                  position: 'relative',
-                  minHeight: '44px',
-                  background: 'var(--t800-surface)',
-                  border: 'var(--t800-border-brass)',
-                  borderRadius: '999px',
-                  padding: '4px 12px 4px 8px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  flexShrink: 0,
-                }}
-              >
-                <XpStarBurst event={activeXpEvent} />
-                <img
-                  src={ASSETS.xpPillStar}
-                  alt=""
-                  width={20}
-                  height={20}
-                  style={{ width: '20px', height: '20px', objectFit: 'contain' }}
-                />
-                <span
-                  className="tabular-nums"
-                  style={{
-                    fontFamily: 'var(--t800-font-ui)',
-                    fontSize: '14px',
-                    fontWeight: 700,
-                    color: 'var(--t800-ink)',
-                  }}
-                >
-                  {arun.xp} XP
-                </span>
-                {xpCollected && (
-                  <span
-                    role="status"
-                    aria-live="polite"
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      color: 'var(--t800-cinnabar)',
-                      marginLeft: '2px',
-                    }}
-                  >
-                    · collected
-                  </span>
-                )}
-              </button>
-            </header>
-
             {/* 2. Highlighted Team Reward Card */}
             <TeamMissionStrip onOpenLeaderboard={() => setIsLeaderboardOpen(true)} />
 
@@ -612,7 +616,7 @@ export function ArunHomeScreen({
     <div className="mobile-stage-backdrop">
       <div className="mobile-stage-caption">
         <span>Deliverable 1 · Arun&apos;s Mobile Home</span>
-        <span aria-hidden="true">·</span>
+        <span className="mobile-stage-caption-sep" aria-hidden="true">·</span>
         <span className="tabular-nums">390 × 844 px</span>
       </div>
       <div
@@ -620,8 +624,8 @@ export function ArunHomeScreen({
         style={
           desktopScale < 1
             ? {
-                width: `${Math.round(406 * desktopScale)}px`,
-                height: `${Math.round(860 * desktopScale)}px`,
+                width: `${Math.round(400 * desktopScale)}px`,
+                height: `${Math.round(854 * desktopScale)}px`,
               }
             : undefined
         }

@@ -1,5 +1,13 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MessageCircle, SkipForward } from 'lucide-react';
-import { motion, useDragControls, useMotionValue, useReducedMotion } from 'motion/react';
+import {
+  animate,
+  motion,
+  useDragControls,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from 'motion/react';
 import { ASSETS, GLASS_ASSETS } from '../../data/demoData';
 import type { DeckCardId } from '../../types/t800';
 import { GlassIllustration } from '../ui/GlassIllustration';
@@ -66,7 +74,24 @@ export function CustomerMessageCard({
 }: CustomerMessageCardProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const dragControls = useDragControls();
+  const cardRef = useRef<HTMLElement | null>(null);
+  const cardWidthRef = useRef(358);
+  const [cardWidth, setCardWidth] = useState(358);
+  const isSkippingRef = useRef(false);
+  const mountedRef = useRef(true);
+  const hasSkippedOnceRef = useRef(false);
+  const activeAnimRef = useRef<{ stop: () => void } | null>(null);
+  const activeOpacityAnimRef = useRef<{ stop: () => void } | null>(null);
+  const [isExiting, setIsExiting] = useState(false);
+
   const x = useMotionValue(0);
+  const cardOpacity = useMotionValue(1);
+  const rotate = useTransform(x, [-240, 0, 120], [-1.7, 0, 0.7]);
+  const dragDim = useTransform(x, [-260, -140, 0], [0.76, 0.94, 1]);
+  const combinedOpacity = useTransform(
+    [cardOpacity, dragDim],
+    ([op, dim]) => (op as number) * (dim as number),
+  );
 
   const safeSender = sender.trim() || 'Customer';
   const initial = safeSender.charAt(0).toUpperCase();
@@ -75,6 +100,119 @@ export function CustomerMessageCard({
   const unseenNumber = activeCardId === 'unseen-1' ? 2 : 3;
 
   const canSwipeDeck = !replySent && queueLength > 1;
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      activeAnimRef.current?.stop();
+      activeOpacityAnimRef.current?.stop();
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const measure = () => {
+      const w = Math.round(el.getBoundingClientRect().width);
+      if (w > 0 && Math.abs(w - cardWidthRef.current) > 1) {
+        cardWidthRef.current = w;
+        setCardWidth(w);
+      }
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [activeCardId, replySent]);
+
+  // Single source of truth for entrance and reset when the active card changes
+  useEffect(() => {
+    activeAnimRef.current?.stop();
+    activeOpacityAnimRef.current?.stop();
+    isSkippingRef.current = false;
+    setIsExiting(false);
+
+    if (!hasSkippedOnceRef.current) {
+      x.set(0);
+      cardOpacity.set(1);
+      return;
+    }
+
+    if (prefersReducedMotion) {
+      x.set(0);
+      cardOpacity.set(0);
+      activeOpacityAnimRef.current = animate(cardOpacity, 1, {
+        duration: 0.14,
+        ease: [0.22, 1, 0.36, 1],
+      });
+      return;
+    }
+
+    x.set(14);
+    cardOpacity.set(0);
+    activeAnimRef.current = animate(x, 0, {
+      duration: 0.22,
+      ease: [0.22, 1, 0.36, 1],
+    });
+    activeOpacityAnimRef.current = animate(cardOpacity, 1, {
+      duration: 0.2,
+      ease: [0.22, 1, 0.36, 1],
+    });
+  }, [activeCardId, replySent, prefersReducedMotion, x, cardOpacity]);
+
+  const springBack = useCallback(() => {
+    activeAnimRef.current?.stop();
+    activeAnimRef.current = animate(x, 0, {
+      type: 'spring',
+      stiffness: 420,
+      damping: 34,
+      mass: 0.9,
+    });
+  }, [x]);
+
+  const commitSkip = useCallback(() => {
+    if (!canSwipeDeck || isSkippingRef.current) return;
+    isSkippingRef.current = true;
+    hasSkippedOnceRef.current = true;
+    setIsExiting(true);
+
+    activeAnimRef.current?.stop();
+    activeOpacityAnimRef.current?.stop();
+
+    const width = cardWidthRef.current || 358;
+
+    if (prefersReducedMotion) {
+      x.set(0);
+      const opAnim = animate(cardOpacity, 0, {
+        duration: 0.12,
+        ease: [0.4, 0, 1, 1],
+      });
+      activeOpacityAnimRef.current = opAnim;
+      opAnim.finished.then(() => {
+        if (!mountedRef.current || !isSkippingRef.current) return;
+        onSkipToBack();
+      });
+      return;
+    }
+
+    const xAnim = animate(x, -(width + 32), {
+      duration: 0.2,
+      ease: [0.32, 0.72, 0, 1],
+    });
+    const opAnim = animate(cardOpacity, 0, {
+      duration: 0.18,
+      ease: [0.4, 0, 1, 1],
+    });
+    activeAnimRef.current = xAnim;
+    activeOpacityAnimRef.current = opAnim;
+
+    xAnim.finished.then(() => {
+      if (!mountedRef.current || !isSkippingRef.current) return;
+      onSkipToBack();
+    });
+  }, [canSwipeDeck, prefersReducedMotion, x, cardOpacity, onSkipToBack]);
 
   return (
     <div
@@ -97,9 +235,9 @@ export function CustomerMessageCard({
               position: 'absolute',
               left: '16px',
               right: '16px',
+              top: '12px',
               bottom: '0px',
-              height: '20px',
-              borderRadius: '0 0 16px 16px',
+              borderRadius: '16px',
               background: '#EAE2D3',
               border: '1px solid var(--t800-line)',
               zIndex: 0,
@@ -111,9 +249,9 @@ export function CustomerMessageCard({
               position: 'absolute',
               left: '8px',
               right: '8px',
+              top: '6px',
               bottom: '5px',
-              height: '20px',
-              borderRadius: '0 0 17px 17px',
+              borderRadius: '17px',
               background: '#F2ECE1',
               border: '1px solid var(--t800-line)',
               zIndex: 1,
@@ -123,34 +261,50 @@ export function CustomerMessageCard({
       )}
 
       <motion.section
+        ref={cardRef}
         key={`${activeCardId}-${replySent ? 'done' : 'pending'}`}
         aria-label="Customer message card"
         className="glass-card"
-        drag={canSwipeDeck && !prefersReducedMotion ? 'x' : false}
+        drag={canSwipeDeck && !prefersReducedMotion && !isExiting ? 'x' : false}
         dragListener={false}
         dragControls={dragControls}
         dragDirectionLock
-        dragConstraints={{ left: 0, right: 0 }}
-        dragElastic={{ left: 0.42, right: 0.14 }}
+        dragMomentum={false}
+        dragConstraints={{ left: -cardWidth, right: 0 }}
+        dragElastic={{ left: 0.12, right: 0.08 }}
         onPointerDown={(e) => {
-          if (!canSwipeDeck || prefersReducedMotion) return;
-          if ((e.target as HTMLElement).closest('button')) return;
+          if (!canSwipeDeck || prefersReducedMotion || isSkippingRef.current) return;
+          if ((e.target as HTMLElement).closest('button, a, input, textarea, [data-no-drag]')) return;
+          activeAnimRef.current?.stop();
+          activeOpacityAnimRef.current?.stop();
+          cardOpacity.set(1);
           dragControls.start(e);
         }}
+        onPointerCancel={() => {
+          if (isSkippingRef.current) return;
+          springBack();
+        }}
         onDragEnd={(_, info) => {
-          if (canSwipeDeck && (info.offset.x < -72 || info.velocity.x < -380)) {
-            x.set(0);
-            onSkipToBack();
+          if (!canSwipeDeck || isSkippingRef.current) return;
+          const width = cardWidthRef.current || 358;
+          // Deliberate leftward threshold: 25% of card width (~89px at 358px) OR
+          // leftward fling faster than 560 px/s with intentional leftward offset.
+          const distanceThreshold = Math.max(76, Math.min(104, width * 0.25));
+          const velocityThreshold = -560;
+          const shouldSkip =
+            info.offset.x < -distanceThreshold ||
+            (info.velocity.x < velocityThreshold && info.offset.x < -16);
+          if (shouldSkip) {
+            commitSkip();
           } else {
-            x.set(0);
+            springBack();
           }
         }}
-        initial={prefersReducedMotion ? false : { opacity: 0.92, y: 4 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
         style={{
           x: prefersReducedMotion ? 0 : x,
-          touchAction: canSwipeDeck ? 'pan-y' : 'auto',
+          rotate: prefersReducedMotion ? 0 : rotate,
+          opacity: prefersReducedMotion ? cardOpacity : combinedOpacity,
+          touchAction: canSwipeDeck && !prefersReducedMotion ? 'pan-y' : 'auto',
           position: 'relative',
           zIndex: 2,
           overflow: 'hidden',
@@ -163,6 +317,8 @@ export function CustomerMessageCard({
           flexDirection: 'column',
           justifyContent: 'space-between',
           gap: '12px',
+          userSelect: canSwipeDeck ? 'none' : undefined,
+          WebkitUserSelect: canSwipeDeck ? 'none' : undefined,
         }}
       >
         <img
@@ -413,6 +569,7 @@ export function CustomerMessageCard({
                   type="button"
                   className="t800-btn t800-btn-secondary"
                   aria-label="Skip card to back of queue"
+                  aria-disabled={isExiting || undefined}
                   title="Skip to back of stack (or swipe left)"
                   style={{
                     minWidth: '48px',
@@ -420,7 +577,7 @@ export function CustomerMessageCard({
                     padding: '0 14px',
                     flexShrink: 0,
                   }}
-                  onClick={onSkipToBack}
+                  onClick={commitSkip}
                 >
                   <SkipForward size={16} aria-hidden="true" />
                   <span>Skip</span>
@@ -475,8 +632,9 @@ export function CustomerMessageCard({
                 type="button"
                 className="t800-btn t800-btn-primary t800-reply-cta"
                 aria-label="Skip card to back of queue"
+                aria-disabled={isExiting || undefined}
                 style={{ minHeight: '48px', padding: '0 14px', flexShrink: 0 }}
-                onClick={onSkipToBack}
+                onClick={commitSkip}
               >
                 <SkipForward size={16} aria-hidden="true" />
                 <span>Next card</span>
