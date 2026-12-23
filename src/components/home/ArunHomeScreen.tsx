@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import {
   ChevronRight,
   Clock,
@@ -28,6 +28,21 @@ import { MobileChatDetail } from './MobileChatDetail';
 import { MobileChatsList } from './MobileChatsList';
 import { MobileApprovalsView, MobileFollowUpsView } from './MobileSupportingViews';
 import { TeamMissionStrip } from './TeamMissionStrip';
+
+// Logical phone viewport (390×844) plus 5px desktop bezel on each edge
+const PHONE_OUTER_WIDTH = 400;
+const PHONE_OUTER_HEIGHT = 854;
+const MIN_DESKTOP_PREVIEW_SCALE = 0.45;
+const MAX_DESKTOP_PREVIEW_SCALE = 1;
+const FALLBACK_STAGE_PAD_X = 64;
+const FALLBACK_STAGE_PAD_Y = 89; // ~41px prototype bar + 2×24px stage padding
+
+function computeFitScale(availWidth: number, availHeight: number): number {
+  if (availWidth <= 0 || availHeight <= 0) return MAX_DESKTOP_PREVIEW_SCALE;
+  const raw = Math.min(availWidth / PHONE_OUTER_WIDTH, availHeight / PHONE_OUTER_HEIGHT);
+  const clamped = Math.min(MAX_DESKTOP_PREVIEW_SCALE, Math.max(MIN_DESKTOP_PREVIEW_SCALE, raw));
+  return Math.floor(clamped * 10000) / 10000;
+}
 
 type MobileScreenState =
   | { kind: 'home' }
@@ -92,26 +107,37 @@ export function ArunHomeScreen({
   const handleSkipCardToBack = useCallback(() => {
     setDeckQueue((prev) => (prev.length > 1 ? [...prev.slice(1), prev[0]] : prev));
   }, []);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const [desktopScale, setDesktopScale] = useState<number>(() => {
-    if (typeof window === 'undefined' || cleanViewport || window.innerWidth <= 640) return 1;
-    return Math.min(1, Math.max(0.5, (window.innerWidth - 32) / 400));
+    if (typeof window === 'undefined' || cleanViewport) return MAX_DESKTOP_PREVIEW_SCALE;
+    return computeFitScale(
+      window.innerWidth - FALLBACK_STAGE_PAD_X,
+      window.innerHeight - FALLBACK_STAGE_PAD_Y,
+    );
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (cleanViewport) return;
-    const updateScale = () => {
-      if (window.innerWidth <= 640) {
-        setDesktopScale(1);
-        return;
-      }
-      // Preserve crisp 1:1 390×844 logical viewport (400×854 outer frame) on desktop;
-      // allow vertical stage scroll rather than shrinking on shorter laptop viewports.
-      const next = Math.min(1, Math.max(0.5, (window.innerWidth - 32) / 400));
-      setDesktopScale(next);
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const measure = () => {
+      const cs = getComputedStyle(stage);
+      const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      const next = computeFitScale(stage.clientWidth - padX, stage.clientHeight - padY);
+      setDesktopScale((prev) => (Math.abs(prev - next) > 0.001 ? next : prev));
     };
-    updateScale();
-    window.addEventListener('resize', updateScale);
-    return () => window.removeEventListener('resize', updateScale);
+
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    return () => observer.disconnect();
   }, [cleanViewport]);
 
   const arun = TEAM_MEMBERS.find((m) => m.id === 'arun')!;
@@ -170,7 +196,6 @@ export function ArunHomeScreen({
     {
       id: 'chats',
       label: 'Chats',
-      ownerNote: 'Your queue',
       status: `${pendingChatCount} waiting`,
       iconSrc: GLASS_ASSETS.icons.chats,
       fallbackIcon: <MessageCircle size={16} strokeWidth={1.9} aria-hidden="true" />,
@@ -179,7 +204,6 @@ export function ArunHomeScreen({
     {
       id: 'follow-ups',
       label: 'Follow-ups',
-      ownerNote: 'Your queue',
       status: `${pendingFollowUpCount} waiting`,
       iconSrc: GLASS_ASSETS.icons.followUp,
       fallbackIcon: <Clock size={16} strokeWidth={1.9} aria-hidden="true" />,
@@ -188,7 +212,6 @@ export function ArunHomeScreen({
     {
       id: 'approvals',
       label: 'Post approvals',
-      ownerNote: 'Mohan · Owner',
       status: `${pendingApprovalCount} waiting`,
       iconSrc: GLASS_ASSETS.icons.approvalChecklist,
       fallbackIcon: <Images size={16} strokeWidth={1.9} aria-hidden="true" />,
@@ -352,9 +375,9 @@ export function ArunHomeScreen({
                     key={row.id}
                     type="button"
                     className="t800-work-row"
-                    style={{ padding: '6px 14px', minHeight: '44px' }}
+                    style={{ padding: '7px 14px', minHeight: '46px' }}
                     onClick={row.onClick}
-                    aria-label={`${row.label}, ${row.status}, ${row.ownerNote}`}
+                    aria-label={`${row.label}, ${row.status}`}
                   >
                     <span style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
                       <span
@@ -368,13 +391,8 @@ export function ArunHomeScreen({
                           fallback={row.fallbackIcon}
                         />
                       </span>
-                      <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', minWidth: 0 }}>
-                        <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--t800-ink)', lineHeight: 1.2 }}>
-                          {row.label}
-                        </span>
-                        <span style={{ fontSize: '12px', color: 'var(--t800-ink-soft)', lineHeight: 1.2 }}>
-                          {row.ownerNote}
-                        </span>
+                      <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--t800-ink)', lineHeight: 1.2 }}>
+                        {row.label}
                       </span>
                     </span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
@@ -613,7 +631,7 @@ export function ArunHomeScreen({
   }
 
   return (
-    <div className="mobile-stage-backdrop">
+    <div ref={stageRef} className="mobile-stage-backdrop">
       <div className="mobile-stage-caption">
         <span>Deliverable 1 · Arun&apos;s Mobile Home</span>
         <span className="mobile-stage-caption-sep" aria-hidden="true">·</span>
@@ -621,14 +639,10 @@ export function ArunHomeScreen({
       </div>
       <div
         className="phone-stage-slot"
-        style={
-          desktopScale < 1
-            ? {
-                width: `${Math.round(400 * desktopScale)}px`,
-                height: `${Math.round(854 * desktopScale)}px`,
-              }
-            : undefined
-        }
+        style={{
+          width: `${Math.round(PHONE_OUTER_WIDTH * desktopScale)}px`,
+          height: `${Math.round(PHONE_OUTER_HEIGHT * desktopScale)}px`,
+        }}
       >
         {phoneBody}
       </div>
