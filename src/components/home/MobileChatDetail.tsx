@@ -10,9 +10,11 @@ import { motion, useReducedMotion } from 'motion/react';
 import {
   ASSETS,
   FEATURED_CUSTOMER_TASK,
+  GLASS_ASSETS,
   PRIYA_REPLY_SUGGESTIONS,
 } from '../../data/demoData';
 import type { ReplySuggestion } from '../../types/t800';
+import { GlassIllustration } from '../ui/GlassIllustration';
 
 interface MobileChatDetailProps {
   replySent: boolean;
@@ -466,16 +468,14 @@ export function MobileChatDetail({
         style={{
           background: 'var(--t800-surface)',
           borderTop: '1px solid rgba(39, 37, 34, 0.1)',
+          paddingTop: '8px',
           flexShrink: 0,
         }}
       >
         {/* C. Three Suggested Replies directly above composer */}
         <section
           aria-label="Suggested replies"
-          style={{
-            padding: '8px 12px 6px',
-            borderBottom: '1px solid rgba(39, 37, 34, 0.06)',
-          }}
+          className="t800-reply-suggestions"
         >
           <div
             style={{
@@ -483,7 +483,7 @@ export function MobileChatDetail({
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '8px',
-              marginBottom: '5px',
+              marginBottom: '6px',
             }}
           >
             <span
@@ -493,16 +493,22 @@ export function MobileChatDetail({
                 color: 'var(--t800-ink-soft)',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '5px',
+                gap: '6px',
               }}
             >
-              <img
-                src={ASSETS.aiSpark}
-                alt=""
-                aria-hidden="true"
-                width={13}
-                height={13}
-                style={{ width: '13px', height: '13px' }}
+              <GlassIllustration
+                src={GLASS_ASSETS.icons.chats}
+                size={18}
+                fallback={
+                  <img
+                    src={ASSETS.aiSpark}
+                    alt=""
+                    aria-hidden="true"
+                    width={13}
+                    height={13}
+                    style={{ width: '13px', height: '13px' }}
+                  />
+                }
               />
               <span>Suggested replies</span>
             </span>
@@ -530,11 +536,7 @@ export function MobileChatDetail({
             <div
               role="group"
               aria-label="Three contextual reply choices"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '5px',
-              }}
+              className="t800-reply-suggestions-list"
             >
               {PRIYA_REPLY_SUGGESTIONS.map((suggestion) => {
                 const isSelected = selectedSuggestionId === suggestion.id;
@@ -543,25 +545,8 @@ export function MobileChatDetail({
                     key={suggestion.id}
                     type="button"
                     aria-pressed={isSelected}
+                    className="t800-reply-suggestion"
                     onClick={() => handleSelectSuggestion(suggestion)}
-                    style={{
-                      width: '100%',
-                      minHeight: '44px',
-                      padding: '6px 11px',
-                      borderRadius: '10px',
-                      textAlign: 'left',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '8px',
-                      background: isSelected ? 'var(--t800-cinnabar-tint)' : 'var(--t800-canvas)',
-                      border: isSelected
-                        ? '1.5px solid var(--t800-cinnabar)'
-                        : '1px solid rgba(39, 37, 34, 0.12)',
-                      color: 'var(--t800-ink)',
-                      transition:
-                        'background-color var(--t800-duration-micro) var(--t800-ease-out), border-color var(--t800-duration-micro) var(--t800-ease-out)',
-                    }}
                   >
                     <span
                       style={{
@@ -596,11 +581,20 @@ export function MobileChatDetail({
                       </span>
                     </span>
                     {isSelected && (
-                      <Check
-                        size={15}
-                        aria-hidden="true"
-                        style={{ color: 'var(--t800-cinnabar)', flexShrink: 0 }}
-                      />
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          color: 'var(--t800-cinnabar)',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Check size={14} aria-hidden="true" />
+                        <span>Selected</span>
+                      </span>
                     )}
                   </button>
                 );
@@ -630,7 +624,7 @@ export function MobileChatDetail({
         <form
           onSubmit={handleSubmit}
           style={{
-            padding: '8px 12px 10px',
+            padding: '8px 10px max(10px, env(safe-area-inset-bottom, 0px))',
             display: 'flex',
             flexDirection: 'column',
             gap: '6px',
@@ -680,7 +674,7 @@ export function MobileChatDetail({
             <textarea
               ref={textareaRef}
               id="chat-detail-reply-input"
-              className="t800-chat-input"
+              className="t800-chat-input t800-reply-composer"
               aria-label={`Message ${FEATURED_CUSTOMER_TASK.handle}`}
               rows={1}
               value={draft}
@@ -692,13 +686,10 @@ export function MobileChatDetail({
               placeholder={`Write a reply to ${FEATURED_CUSTOMER_TASK.handle}…`}
               style={{
                 flex: 1,
-                minHeight: '44px',
+                minHeight: '46px',
                 maxHeight: '104px',
-                padding: '10px 14px',
-                borderRadius: '22px',
-                border: '1.5px solid rgba(39, 37, 34, 0.34)',
-                background: '#FFFFFF',
-                boxShadow: 'inset 0 1px 2px rgba(39, 37, 34, 0.05)',
+                padding: '11px 16px',
+                borderRadius: '14px',
                 fontSize: '16px',
                 lineHeight: 1.38,
                 color: 'var(--t800-ink)',

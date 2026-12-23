@@ -267,5 +267,7 @@ export const GLASS_ASSETS = {
     cornerEtch: '/assets/t800/glass-patterns/corner-etch.svg',
     radialRosette: '/assets/t800/glass-patterns/radial-rosette.svg',
     paperGrain: '/assets/t800/glass-patterns/paper-grain.svg',
+    chatReplyGlass: '/assets/t800/glass-patterns/chat-reply-glass.svg',
+    chatComposerCorner: '/assets/t800/glass-patterns/chat-composer-corner.svg',
   },
 } as const;

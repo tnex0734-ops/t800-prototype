@@ -1,9 +1,15 @@
 import { useState } from 'react';
-import { MODULES, MORE_MOBILE_MODULE_IDS, PRIMARY_MOBILE_MODULE_IDS } from '../../data/demoData';
+import {
+  GLASS_ASSETS,
+  MODULES,
+  MORE_MOBILE_MODULE_IDS,
+  PRIMARY_MOBILE_MODULE_IDS,
+} from '../../data/demoData';
 import type { ModuleId } from '../../types/t800';
 import { DesktopSidebar } from '../shell/DesktopSidebar';
 import { MobileBottomNav } from '../shell/MobileBottomNav';
 import { MoreSheet } from '../shell/MoreSheet';
+import { GlassIllustration } from '../ui/GlassIllustration';
 import './navigationDemo.css';
 
 interface NavigationDemoScreenProps {
@@ -312,15 +318,17 @@ export function NavigationDemoScreen({
                 onClick={() => setSelectedModule(m.id)}
                 className="t800-badge"
                 style={{
-                  minHeight: '36px',
+                  minHeight: '40px',
                   padding: '6px 12px',
                   background:
                     selectedModule === m.id ? 'var(--t800-cinnabar)' : 'var(--t800-canvas)',
                   color: selectedModule === m.id ? '#ffffff' : 'var(--t800-ink)',
                   border: 'var(--t800-border)',
                   fontSize: '13px',
+                  gap: '7px',
                 }}
               >
+                <GlassIllustration src={GLASS_ASSETS.icons[m.id]} size={20} />
                 <span>{m.label}</span>
                 {count !== undefined && count > 0 && (
                   <span className="tabular-nums">({count})</span>

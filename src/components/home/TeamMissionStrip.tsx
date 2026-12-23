@@ -54,8 +54,8 @@ function SteppedBlockPattern({ prefersReducedMotion }: { prefersReducedMotion: b
             initial={prefersReducedMotion ? false : { opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{
-              duration: prefersReducedMotion ? 0 : 0.2,
-              delay: prefersReducedMotion ? 0 : index * 0.03,
+              duration: prefersReducedMotion ? 0 : 0.14,
+              delay: prefersReducedMotion ? 0 : index * 0.018,
               ease: [0.22, 1, 0.36, 1],
             }}
           />

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="260" viewBox="0 0 720 260" fill="none">
+<defs>
+  <pattern id="diagonal" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+    <path d="M0 0V22" stroke="#B68A4B" stroke-opacity=".18" stroke-width="1"/>
+  </pattern>
+  <pattern id="jali" width="28" height="28" patternUnits="userSpaceOnUse">
+    <path d="M14 1L27 14L14 27L1 14Z M14 6L22 14L14 22L6 14Z" stroke="#B68A4B" stroke-opacity=".24" stroke-width=".8" fill="none"/>
+  </pattern>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".52" stop-color="#E8CDA7" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".28"/></linearGradient>
+</defs>
+<path d="M0 0H720V260H0Z" fill="url(#glass)"/>
+<path d="M470 0H720V260H470Z" fill="url(#diagonal)" opacity=".52"/>
+<path d="M580 112H720V260H580Z" fill="url(#jali)" opacity=".74"/>
+<path d="M0 0L190 0L0 190Z" fill="#fff" fill-opacity=".12"/>
+</svg>

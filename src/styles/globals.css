@@ -240,38 +240,21 @@ img {
   box-sizing: border-box;
   width: 100%;
   height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
   border-radius: 0;
   border: none;
   box-shadow: none;
 }
 
-/* When viewed directly on a real mobile viewport, fill cleanly */
-@media (max-width: 640px) {
+/* Phones (<=767px) and tablets (768-1023px): hide prototype switcher completely, show Arun mobile experience */
+@media (max-width: 1023px) {
   .proto-root {
     height: 100dvh;
     overflow: hidden;
   }
 
   .proto-bar {
-    padding: 6px 10px;
-  }
-
-  .proto-bar-inner {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .proto-bar-inner::-webkit-scrollbar {
-    display: none;
-  }
-
-  .proto-bar-brand {
-    display: none;
-  }
-
-  .proto-tabs {
-    flex-wrap: nowrap;
+    display: none !important;
   }
 
   .mobile-stage-backdrop {
@@ -283,16 +266,38 @@ img {
   .mobile-stage-caption {
     display: none;
   }
+}
 
-  .phone-frame {
+/* Phone edge-to-edge full canvas */
+@media (max-width: 767px) {
+  .phone-frame,
+  .phone-frame-clean {
     box-sizing: border-box;
     width: 100%;
     flex: 1;
-    height: auto;
+    height: 100dvh;
     min-height: 0;
+    padding-top: env(safe-area-inset-top, 0px);
     border-radius: 0;
     border: none;
     box-shadow: none;
+  }
+}
+
+/* Tablet centered mobile-first canvas (768-1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .proto-root {
+    align-items: center;
+    background-color: var(--t800-stone);
+  }
+
+  .phone-frame-clean {
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+    height: 100dvh;
+    border-inline: 1px solid var(--t800-line);
+    box-shadow: 0 12px 36px rgba(39, 37, 34, 0.08);
   }
 }
 

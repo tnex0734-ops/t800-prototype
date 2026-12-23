@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="150" viewBox="0 0 640 150" fill="none">
+<defs><pattern id="facet" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V30" stroke="#B68A4B" stroke-opacity=".12" stroke-width="1"/></pattern></defs>
+<path d="M420 0H640V150H420Z" fill="url(#facet)"/>
+<path d="M520 0H640V150H520Z" fill="#E8CDA7" fill-opacity=".10"/>
+<path d="M430 150L640 0" stroke="#B68A4B" stroke-opacity=".20" stroke-width="1"/>
+<path d="M480 150L640 36" stroke="#fff" stroke-opacity=".66" stroke-width="1.2"/>
+</svg>

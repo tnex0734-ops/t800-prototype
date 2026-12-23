@@ -7,6 +7,8 @@ import { MohanInstagramScreen } from './components/instagram/MohanInstagramScree
 import { NavigationDemoScreen } from './components/navigation/NavigationDemoScreen';
 import { TrendIndicatorFixture } from './components/ui/TrendIndicatorFixture';
 
+const DESKTOP_PREVIEW_QUERY = '(min-width: 1024px)';
+
 function getInitialViewFromUrl(): DeliverableView {
   const params = new URLSearchParams(window.location.search);
   const viewParam = params.get('view');
@@ -25,13 +27,36 @@ function isCleanCaptureMode(): boolean {
   return params.get('clean') === '1';
 }
 
+function getIsDesktopViewport(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return true;
+  }
+  return window.matchMedia(DESKTOP_PREVIEW_QUERY).matches;
+}
+
 export function App() {
   if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('fixture') === 'trend-indicator') {
     return <TrendIndicatorFixture />;
   }
 
   const [activeView, setActiveView] = useState<DeliverableView>(getInitialViewFromUrl);
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(getIsDesktopViewport);
   const cleanViewport = isCleanCaptureMode();
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia(DESKTOP_PREVIEW_QUERY);
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsDesktopViewport(event.matches);
+    };
+    setIsDesktopViewport(mql.matches);
+    mql.addEventListener('change', handleChange);
+    return () => mql.removeEventListener('change', handleChange);
+  }, []);
+
+  // Phone (<=767px) and tablet (768-1023px) always render Arun Home without preview switcher.
+  const effectiveView: DeliverableView = isDesktopViewport ? activeView : 'home';
+  const showPreviewSwitcher = isDesktopViewport && !cleanViewport;
 
   // Single source of truth for all workspace & module counts (no backend)
   const [sentReplies, setSentReplies] = useState<string[]>([]);
@@ -55,10 +80,11 @@ export function App() {
     pendingChatCount + pendingApprovalCount + pendingFollowUpCount;
 
   useEffect(() => {
+    if (!isDesktopViewport) return;
     const url = new URL(window.location.href);
     url.searchParams.set('view', activeView);
     window.history.replaceState({}, '', url);
-  }, [activeView]);
+  }, [activeView, isDesktopViewport]);
 
   const hasDemoChanges =
     replySent ||
@@ -83,7 +109,7 @@ export function App() {
 
   return (
     <div className="proto-root">
-      {!cleanViewport && (
+      {showPreviewSwitcher && (
         <PrototypeSwitcher
           activeView={activeView}
           onSelectView={setActiveView}
@@ -92,7 +118,7 @@ export function App() {
         />
       )}
 
-      {activeView === 'home' && (
+      {effectiveView === 'home' && (
         <ArunHomeScreen
           pendingChatCount={pendingChatCount}
           pendingApprovalCount={pendingApprovalCount}
@@ -106,7 +132,7 @@ export function App() {
           xpRewardEvent={xpRewardEvent}
           postApproved={postApproved}
           editedSchedule={editedSchedule}
-          cleanViewport={cleanViewport}
+          cleanViewport={cleanViewport || !isDesktopViewport}
           onSendPriyaReply={(text) => {
             if (!priyaXpCollected && sentReplies.length === 0) {
               setPriyaXpCollected(true);
@@ -129,11 +155,11 @@ export function App() {
           }}
           onApprovePost={() => setPostApproved(true)}
           onResetApproval={() => setPostApproved(false)}
-          onOpenDesktopInstagram={() => setActiveView('instagram')}
+          onOpenDesktopInstagram={isDesktopViewport ? () => setActiveView('instagram') : undefined}
         />
       )}
 
-      {activeView === 'instagram' && (
+      {effectiveView === 'instagram' && (
         <MohanInstagramScreen
           pendingChatsCount={pendingChatCount}
           replySent={replySent}
@@ -157,7 +183,7 @@ export function App() {
         />
       )}
 
-      {activeView === 'navigation' && (
+      {effectiveView === 'navigation' && (
         <NavigationDemoScreen
           replySent={replySent}
           postApproved={postApproved}
