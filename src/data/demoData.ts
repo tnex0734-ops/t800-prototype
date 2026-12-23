@@ -176,12 +176,15 @@ export const SILVER_DIYA_PHOTOS: ProductPhotoItem[] = [
   },
 ];
 
+export const OTHER_WATCH_FOCUS_LABEL = 'Other';
+
 export const WATCH_FOCUS_OPTIONS: string[] = [
-  'Product photography',
-  'New collections',
+  'Product presentation',
   'Pricing and offers',
-  'Campaign presentation',
-  'Seasonal products',
+  'New collections / launches',
+  'Photography and creative style',
+  'Promotional themes',
+  OTHER_WATCH_FOCUS_LABEL,
 ];
 
 export const INITIAL_DECK_QUEUE: ('priya' | 'unseen-1' | 'unseen-2')[] = [
@@ -206,7 +209,7 @@ export const POST_APPROVALS = {
 };
 
 export const XP_REWARD_CONFIG = {
-  /** Challenge brief omits per-action XP values; keep null so balance stays at 577 XP and shows "XP collected". */
+  /** Challenge brief omits per-action XP values; keep null so balance stays at 577 XP and shows star-collection feedback. */
   replyAwardXp: null as number | null,
 };
 
@@ -234,4 +237,35 @@ export const ASSETS = {
   nextAction: '/assets/t800/components/next-action.svg',
   brushedSilver: '/assets/t800/textures/brushed-silver-subtle.png',
   warmPaperGrain: '/assets/t800/textures/warm-paper-grain-tile.png',
+  patternRadialRosette: '/assets/t800/patterns/radial-rosette.svg',
+  patternGatewayArches: '/assets/t800/patterns/gateway-arches.svg',
+  patternInterlockingJali: '/assets/t800/patterns/interlocking-jali.svg',
+  patternSilverFiligree: '/assets/t800/patterns/silver-filigree.svg',
+  patternContourWaves: '/assets/t800/patterns/contour-waves.svg',
+  patternCraftDivider: '/assets/t800/patterns/craft-divider.svg',
+  patternLotusMedallion: '/assets/t800/patterns/lotus-medallion.svg',
+} as const;
+
+export const GLASS_ASSETS = {
+  icons: {
+    sell: '/assets/t800/glass-icons/sell-tag.png',
+    chats: '/assets/t800/glass-icons/chats-bubbles.png',
+    orders: '/assets/t800/glass-icons/orders-parcel.png',
+    customers: '/assets/t800/glass-icons/customers-group.png',
+    marketing: '/assets/t800/glass-icons/marketing-megaphone.png',
+    reports: '/assets/t800/glass-icons/reports-growth.png',
+    team: '/assets/t800/glass-icons/team-network.png',
+    setup: '/assets/t800/glass-icons/setup-controls.png',
+    followUp: '/assets/t800/glass-icons/follow-up-clock.png',
+    rewardGift: '/assets/t800/glass-icons/reward-gift.png',
+    diyaPair: '/assets/t800/glass-icons/diya-pair.png',
+    approvalChecklist: '/assets/t800/glass-icons/approval-checklist.png',
+  },
+  patterns: {
+    facetedGlass: '/assets/t800/glass-patterns/faceted-glass.svg',
+    jaliFine: '/assets/t800/glass-patterns/jali-fine.svg',
+    cornerEtch: '/assets/t800/glass-patterns/corner-etch.svg',
+    radialRosette: '/assets/t800/glass-patterns/radial-rosette.svg',
+    paperGrain: '/assets/t800/glass-patterns/paper-grain.svg',
+  },
 } as const;

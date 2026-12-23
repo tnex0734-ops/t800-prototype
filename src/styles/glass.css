@@ -1,0 +1,227 @@
+/* T-800 Crafted Glass / Architectural Amber Material Primitives */
+
+.glass-sidebar {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 42% at 100% 0%, rgba(182, 138, 75, 0.16) 0%, transparent 62%),
+    radial-gradient(95% 36% at 0% 100%, rgba(169, 67, 48, 0.18) 0%, transparent 68%),
+    linear-gradient(170deg, #2e2924 0%, #25211d 58%, #1e1a16 100%);
+  border-right: 1px solid rgba(255, 240, 218, 0.14);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06), 6px 0 24px rgba(39, 37, 34, 0.08);
+}
+
+.glass-sidebar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 210px;
+  background-image: url('/assets/t800/glass-patterns/faceted-glass.svg');
+  background-size: cover;
+  background-position: right top;
+  background-repeat: no-repeat;
+  opacity: 0.18;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glass-sidebar::after {
+  content: '';
+  position: absolute;
+  right: -28px;
+  bottom: 52px;
+  width: 196px;
+  height: 184px;
+  background-image: url('/assets/t800/glass-patterns/jali-fine.svg');
+  background-size: contain;
+  background-repeat: no-repeat;
+  opacity: 0.3;
+  mask-image: radial-gradient(circle at 82% 76%, black 22%, transparent 76%);
+  -webkit-mask-image: radial-gradient(circle at 82% 76%, black 22%, transparent 76%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glass-sidebar > * {
+  position: relative;
+  z-index: 1;
+}
+
+.glass-active-nav {
+  background:
+    linear-gradient(125deg, rgba(255, 226, 198, 0.16) 0%, transparent 46%),
+    linear-gradient(135deg, #bd4f39 0%, #a94330 58%, #873626 100%) !important;
+  border: 1px solid rgba(255, 228, 200, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 218, 0.42),
+    inset 0 -1px 0 rgba(70, 20, 12, 0.38),
+    0 6px 14px rgba(135, 54, 38, 0.28);
+}
+
+.glass-card {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(142deg, rgba(255, 253, 248, 0.94) 0%, rgba(249, 243, 233, 0.88) 100%);
+  border: 1px solid rgba(216, 208, 197, 0.9);
+  box-shadow: var(--t800-glass-inset), 0 6px 20px rgba(74, 48, 27, 0.06);
+}
+
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  .glass-card {
+    backdrop-filter: blur(10px) saturate(1.06);
+    -webkit-backdrop-filter: blur(10px) saturate(1.06);
+  }
+}
+
+.glass-card--dark,
+.reward-surface {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(64% 110% at 86% 42%, rgba(212, 114, 52, 0.32) 0%, rgba(169, 67, 48, 0.14) 46%, transparent 76%),
+    radial-gradient(50% 90% at 14% 0%, rgba(232, 205, 167, 0.16) 0%, transparent 66%),
+    linear-gradient(132deg, #2d2620 0%, #37251d 54%, #221d19 100%);
+  border: 1px solid rgba(232, 205, 167, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 218, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.36),
+    0 12px 28px rgba(41, 28, 18, 0.2);
+}
+
+.glass-pattern-corner {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  user-select: none;
+}
+
+.glass-pattern-corner--faceted {
+  top: 0;
+  right: 0;
+  width: 68%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+}
+
+.glass-pattern-corner--faceted-dark {
+  top: 0;
+  right: 0;
+  width: 72%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.15;
+}
+
+.glass-pattern-corner--jali {
+  right: -18px;
+  bottom: -22px;
+  width: 148px;
+  height: 148px;
+  object-fit: contain;
+  opacity: 0.22;
+  mask-image: radial-gradient(circle at 78% 76%, black 18%, transparent 74%);
+  -webkit-mask-image: radial-gradient(circle at 78% 76%, black 18%, transparent 74%);
+}
+
+.glass-pattern-corner--rosette {
+  right: -30px;
+  top: -30px;
+  width: 136px;
+  height: 136px;
+  object-fit: contain;
+  opacity: 0.16;
+}
+
+.glass-pattern-corner--etch {
+  right: 0;
+  top: 0;
+  width: 190px;
+  height: 112px;
+  object-fit: cover;
+  opacity: 0.18;
+  mask-image: linear-gradient(225deg, black 10%, transparent 76%);
+  -webkit-mask-image: linear-gradient(225deg, black 10%, transparent 76%);
+}
+
+.illustration-well {
+  border-radius: 10px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(241, 228, 204, 0.56) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 1px 0 rgba(182, 138, 75, 0.2),
+    0 4px 10px rgba(74, 48, 27, 0.08);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.illustration-well--sm {
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+}
+
+.illustration-well--lg {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  padding: 5px;
+}
+
+.illustration-well img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-card-interactive {
+    transition:
+      background-color var(--t800-duration-micro) var(--t800-ease-out),
+      border-color var(--t800-duration-micro) var(--t800-ease-out),
+      box-shadow var(--t800-duration-micro) var(--t800-ease-out);
+  }
+
+  .glass-card-interactive:hover {
+    border-color: rgba(182, 138, 75, 0.38);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 10px 26px rgba(74, 48, 27, 0.1);
+  }
+}
+
+.t800-btn-primary {
+  background:
+    linear-gradient(125deg, rgba(255, 224, 196, 0.16) 0%, transparent 45%),
+    linear-gradient(135deg, #b84a35 0%, #a94330 58%, #8f3525 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 212, 0.34),
+    0 3px 10px rgba(135, 54, 38, 0.18);
+}
+
+.t800-btn-primary:hover:not(:disabled) {
+  background:
+    linear-gradient(125deg, rgba(255, 224, 196, 0.2) 0%, transparent 45%),
+    linear-gradient(135deg, #a94330 0%, #943928 60%, #7d2f20 100%);
+}
+
+@media (max-width: 900px) {
+  .glass-sidebar::before,
+  .glass-sidebar::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-card-interactive {
+    transition: none;
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { OTHER_WATCH_FOCUS_LABEL } from '../../data/demoData';
 import type { BrandWatchConfig, WatchedBrandItem } from '../../types/t800';
 import type { TrendData } from '../ui/TrendIndicator';
 
@@ -40,7 +41,23 @@ export function toggleMetricSelection(
  * Returns true once at least one editable watch focus choice has been assigned locally.
  */
 export function hasBrandFocusConfigured(config?: BrandWatchConfig): boolean {
-  return Boolean(config && config.focuses.length > 0);
+  if (!config) return false;
+  return config.focuses.length > 0;
+}
+
+/**
+ * Formats saved watch focus labels (including optional Other free text) for brand row display.
+ */
+export function formatBrandFocusSummary(config?: BrandWatchConfig): string {
+  if (!config || config.focuses.length === 0) {
+    return 'Focus not configured';
+  }
+  const otherText = config.otherFocusText?.trim() ?? '';
+  return config.focuses
+    .map((item) =>
+      item === OTHER_WATCH_FOCUS_LABEL && otherText ? `Other: ${otherText}` : item
+    )
+    .join(', ');
 }
 
 /**

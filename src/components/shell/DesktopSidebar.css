@@ -40,10 +40,12 @@
 }
 
 .t800-brand-seal {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--t800-cinnabar);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background:
+    linear-gradient(135deg, rgba(255, 224, 196, 0.22) 0%, transparent 48%),
+    linear-gradient(145deg, #c1543d 0%, #a94330 62%, #873626 100%);
   color: #ffffff;
   font-family: var(--t800-font-ui);
   font-weight: 700;
@@ -51,7 +53,8 @@
   letter-spacing: 0.02em;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 252, 247, 0.18);
+  border: 1px solid rgba(255, 228, 200, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 224, 0.44), 0 4px 10px rgba(135, 54, 38, 0.28);
 }
 
 .t800-brand-text {
@@ -108,8 +111,11 @@
   font-size: var(--t800-text-sm);
   font-weight: 500;
   text-align: left;
-  transition: background-color var(--t800-duration-micro) var(--t800-ease-out),
-    color var(--t800-duration-micro) var(--t800-ease-out);
+  border: 1px solid transparent;
+  transition: background-color 180ms var(--t800-ease-out),
+    border-color 180ms var(--t800-ease-out),
+    box-shadow 180ms var(--t800-ease-out),
+    color 180ms var(--t800-ease-out);
 }
 
 .t800-sidebar-item:hover:not(.is-active) {

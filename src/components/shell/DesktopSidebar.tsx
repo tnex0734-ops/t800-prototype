@@ -1,6 +1,7 @@
 import { Home } from 'lucide-react';
-import { MODULES } from '../../data/demoData';
+import { GLASS_ASSETS, MODULES } from '../../data/demoData';
 import type { ModuleId } from '../../types/t800';
+import { GlassIllustration } from '../ui/GlassIllustration';
 import { ModuleIcon } from './moduleIcons';
 import './DesktopSidebar.css';
 
@@ -39,7 +40,7 @@ export function DesktopSidebar({
             <li key={item.id}>
               <button
                 type="button"
-                className={`t800-nav-item t800-sidebar-item ${isActive ? 'is-active' : ''}`}
+                className={`t800-nav-item t800-sidebar-item ${isActive ? 'is-active glass-active-nav' : ''}`}
                 data-active={isActive ? 'true' : undefined}
                 aria-current={isActive ? 'page' : undefined}
                 aria-label={
@@ -49,7 +50,15 @@ export function DesktopSidebar({
               >
                 <span className="t800-sidebar-item-left">
                   <span className="t800-sidebar-item-icon">
-                    <ModuleIcon id={item.id} />
+                    {isActive ? (
+                      <GlassIllustration
+                        src={GLASS_ASSETS.icons[item.id]}
+                        size={20}
+                        fallback={<ModuleIcon id={item.id} />}
+                      />
+                    ) : (
+                      <ModuleIcon id={item.id} />
+                    )}
                   </span>
                   <span>{item.label}</span>
                 </span>
@@ -67,7 +76,7 @@ export function DesktopSidebar({
   );
 
   return (
-    <aside className="t800-sidebar" aria-label="T-800 workspace navigation">
+    <aside className="t800-sidebar glass-sidebar" aria-label="T-800 workspace navigation">
       <div>
         <button
           type="button"

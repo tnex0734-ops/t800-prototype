@@ -67,7 +67,15 @@ export interface ProductPhotoItem {
 
 export interface BrandWatchConfig {
   focuses: string[];
+  otherFocusText?: string;
   notes: string;
+}
+
+export interface ReviewChecklistState {
+  photos: boolean;
+  caption: boolean;
+  hashtags: boolean;
+  schedule: boolean;
 }
 
 export interface ScheduledPostItem {

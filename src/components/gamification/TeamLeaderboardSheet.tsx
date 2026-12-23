@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Trophy, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ASSETS, TEAM_MEMBERS, TEAM_MISSION } from '../../data/demoData';
+import { ASSETS, GLASS_ASSETS, TEAM_MEMBERS, TEAM_MISSION } from '../../data/demoData';
+import { GlassIllustration } from '../ui/GlassIllustration';
 
 interface TeamLeaderboardSheetProps {
   open: boolean;
@@ -15,8 +16,11 @@ export function TeamLeaderboardSheet({
   currentUserId = 'arun',
 }: TeamLeaderboardSheetProps) {
   const prefersReducedMotion = useReducedMotion();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const sorted = [...TEAM_MEMBERS].sort((a, b) => b.xp - a.xp);
   let lastXp: number | null = null;
@@ -35,7 +39,26 @@ export function TeamLeaderboardSheet({
       const t = window.setTimeout(() => closeButtonRef.current?.focus(), 20);
       const onKeyDown = (e: KeyboardEvent) => {
         if (e.key === 'Escape') {
-          onClose();
+          e.preventDefault();
+          onCloseRef.current();
+          return;
+        }
+        if (e.key === 'Tab' && dialogRef.current) {
+          const focusables = Array.from(
+            dialogRef.current.querySelectorAll<HTMLElement>(
+              'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+            )
+          ).filter((el) => el.offsetParent !== null);
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
         }
       };
       window.addEventListener('keydown', onKeyDown);
@@ -44,10 +67,12 @@ export function TeamLeaderboardSheet({
         window.removeEventListener('keydown', onKeyDown);
       };
     } else if (previousFocusRef.current) {
-      previousFocusRef.current.focus();
+      if (previousFocusRef.current.isConnected) {
+        previousFocusRef.current.focus();
+      }
       previousFocusRef.current = null;
     }
-  }, [open, onClose]);
+  }, [open]);
 
   return (
     <AnimatePresence>
@@ -79,6 +104,7 @@ export function TeamLeaderboardSheet({
             }}
           />
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="t800-leaderboard-title"
@@ -89,6 +115,7 @@ export function TeamLeaderboardSheet({
             style={{
               position: 'relative',
               zIndex: 1,
+              overflow: 'hidden',
               background: 'var(--t800-surface)',
               borderTopLeftRadius: 'var(--t800-radius-lg)',
               borderTopRightRadius: 'var(--t800-radius-lg)',
@@ -100,6 +127,22 @@ export function TeamLeaderboardSheet({
               gap: '12px',
             }}
           >
+            <img
+              src={ASSETS.patternRadialRosette}
+              alt=""
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                top: '-38px',
+                right: '-38px',
+                width: '150px',
+                height: '150px',
+                objectFit: 'cover',
+                opacity: 0.045,
+                pointerEvents: 'none',
+                zIndex: 0,
+              }}
+            />
             <div
               aria-hidden="true"
               style={{
@@ -149,12 +192,18 @@ export function TeamLeaderboardSheet({
                 borderBottom: '1px solid rgba(39, 37, 34, 0.1)',
               }}
             >
-              <img
-                src={ASSETS.teamRewardGift}
-                alt=""
-                width={34}
-                height={34}
-                style={{ width: '34px', height: '34px', objectFit: 'contain', flexShrink: 0 }}
+              <GlassIllustration
+                src={GLASS_ASSETS.icons.rewardGift}
+                size={42}
+                fallback={
+                  <img
+                    src={ASSETS.teamRewardGift}
+                    alt=""
+                    width={34}
+                    height={34}
+                    style={{ width: '34px', height: '34px', objectFit: 'contain', flexShrink: 0 }}
+                  />
+                }
               />
               <div>
                 <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--t800-ink)' }}>

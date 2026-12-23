@@ -1,6 +1,7 @@
 import { ChevronRight, Target } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ASSETS, TEAM_MISSION } from '../../data/demoData';
+import { ASSETS, GLASS_ASSETS, TEAM_MISSION } from '../../data/demoData';
+import { GlassIllustration } from '../ui/GlassIllustration';
 
 interface TeamMissionStripProps {
   onOpenLeaderboard: () => void;
@@ -12,11 +13,11 @@ interface TeamMissionStripProps {
  */
 function SteppedBlockPattern({ prefersReducedMotion }: { prefersReducedMotion: boolean | null }) {
   const bands = [
-    { x: -12, y: 6, w: 118, h: 14, fill: '#F4F0E8', opacity: 0.88 },
-    { x: -16, y: 24, w: 96, h: 14, fill: '#B68A4B', opacity: 0.86 },
-    { x: -8, y: 42, w: 126, h: 14, fill: '#A94330', opacity: 0.9 },
-    { x: -18, y: 60, w: 88, h: 14, fill: '#B8BEC2', opacity: 0.76 },
-    { x: -10, y: 78, w: 106, h: 14, fill: '#3A3631', opacity: 0.92 },
+    { x: -12, y: 6, w: 118, h: 14, fill: '#F4F0E8', opacity: 0.72 },
+    { x: -16, y: 24, w: 96, h: 14, fill: '#B68A4B', opacity: 0.78 },
+    { x: -8, y: 42, w: 126, h: 14, fill: '#A94330', opacity: 0.84 },
+    { x: -18, y: 60, w: 88, h: 14, fill: '#B8BEC2', opacity: 0.56 },
+    { x: -10, y: 78, w: 106, h: 14, fill: '#3A3631', opacity: 0.78 },
   ];
 
   return (
@@ -70,23 +71,32 @@ export function TeamMissionStrip({ onOpenLeaderboard }: TeamMissionStripProps) {
   return (
     <motion.section
       aria-label="Team reward"
+      className="reward-surface"
       initial={prefersReducedMotion ? false : { opacity: 0.94, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
       style={{
-        position: 'relative',
-        overflow: 'hidden',
         flexShrink: 0,
-        background: '#24221F',
         color: 'var(--t800-surface)',
-        borderRadius: '22px',
+        borderRadius: 'var(--t800-radius-panel)',
         padding: '13px 16px 6px',
-        boxShadow: 'var(--t800-shadow-card)',
         display: 'flex',
         flexDirection: 'column',
         gap: '9px',
       }}
     >
+      <img
+        src={GLASS_ASSETS.patterns.facetedGlass}
+        alt=""
+        aria-hidden="true"
+        className="glass-pattern-corner glass-pattern-corner--faceted-dark"
+      />
+      <img
+        src={GLASS_ASSETS.patterns.radialRosette}
+        alt=""
+        aria-hidden="true"
+        className="glass-pattern-corner glass-pattern-corner--rosette"
+      />
       <SteppedBlockPattern prefersReducedMotion={prefersReducedMotion} />
 
       {/* Upper reward area: pattern on left, reward info aligned on right */}
@@ -97,16 +107,22 @@ export function TeamMissionStrip({ onOpenLeaderboard }: TeamMissionStripProps) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'flex-end',
-          gap: '12px',
-          paddingLeft: '110px',
+          gap: '10px',
+          paddingLeft: '104px',
         }}
       >
-        <img
-          src={ASSETS.teamRewardGift}
-          alt=""
-          width={40}
-          height={40}
-          style={{ width: '40px', height: '40px', objectFit: 'contain', flexShrink: 0 }}
+        <GlassIllustration
+          src={GLASS_ASSETS.icons.rewardGift}
+          size={58}
+          fallback={
+            <img
+              src={ASSETS.teamRewardGift}
+              alt=""
+              width={44}
+              height={44}
+              style={{ width: '44px', height: '44px', objectFit: 'contain', flexShrink: 0 }}
+            />
+          }
         />
         <div style={{ minWidth: 0, textAlign: 'right' }}>
           <div

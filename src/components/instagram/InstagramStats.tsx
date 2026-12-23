@@ -1,29 +1,26 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ASSETS, INSTAGRAM_METRICS } from '../../data/demoData';
+import { useState } from 'react';
+import { BarChart3, ChevronRight, Megaphone, Users } from 'lucide-react';
+import { ASSETS, GLASS_ASSETS, INSTAGRAM_METRICS } from '../../data/demoData';
+import { GlassIllustration } from '../ui/GlassIllustration';
 import { TrendIndicator, type TrendData } from '../ui/TrendIndicator';
 import {
   ALL_ANALYTICS_METRICS,
   type AnalyticsMetricKey,
   isValidComparisonTrend,
 } from './instagramHelpers';
+import { CustomizeMetricsMenu } from './CustomizeMetricsMenu';
+import { MetricDrilldownOverlay } from './MetricDrilldownOverlay';
 
 interface InstagramStatsProps {
   trends?: Partial<Record<AnalyticsMetricKey, TrendData>>;
   visibleMetrics?: readonly AnalyticsMetricKey[];
   onToggleMetric?: (key: AnalyticsMetricKey) => void;
   onSelectAllMetrics?: () => void;
+  hideToolbar?: boolean;
 }
 
-const METRIC_FILTER_OPTIONS: readonly { key: AnalyticsMetricKey; label: string }[] = [
-  { key: 'followers', label: 'Followers' },
-  { key: 'posts', label: 'Posts' },
-  { key: 'engagement', label: 'Best post engagement' },
-];
-
 /**
- * Filterable Instagram snapshot band with an anchored multi-select visibility popover.
+ * Filterable Instagram snapshot band with clickable KPI drill-down triggers.
  * Preserves the approved green/red trend indicators and metric layouts.
  */
 export function InstagramStats({
@@ -31,43 +28,15 @@ export function InstagramStats({
   visibleMetrics = ALL_ANALYTICS_METRICS,
   onToggleMetric,
   onSelectAllMetrics,
+  hideToolbar = false,
 }: InstagramStatsProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const [popoverOpen, setPopoverOpen] = useState(false);
-  const anchorRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    if (!popoverOpen) return;
-
-    const handlePointerDown = (event: MouseEvent) => {
-      if (anchorRef.current && !anchorRef.current.contains(event.target as Node)) {
-        setPopoverOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setPopoverOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [popoverOpen]);
+  const [selectedMetric, setSelectedMetric] = useState<AnalyticsMetricKey | null>(null);
 
   const showFollowersTrend = isValidComparisonTrend(trends?.followers);
   const showPostsTrend = isValidComparisonTrend(trends?.posts);
   const showEngagementTrend = isValidComparisonTrend(trends?.engagement);
 
   const visibleSet = new Set(visibleMetrics);
-  const allSelected = visibleMetrics.length === ALL_ANALYTICS_METRICS.length;
 
   return (
     <section aria-labelledby="instagram-snapshot-heading" className="ig-snapshot-section">
@@ -75,104 +44,41 @@ export function InstagramStats({
         Instagram snapshot
       </h2>
 
-      {onToggleMetric && onSelectAllMetrics && (
+      {!hideToolbar && onToggleMetric && onSelectAllMetrics && (
         <div className="ig-snapshot-toolbar">
-          <div ref={anchorRef} className="ig-customize-anchor">
-            <button
-              ref={triggerRef}
-              type="button"
-              id="customize-metrics-trigger"
-              className="ig-customize-trigger"
-              aria-expanded={popoverOpen}
-              aria-haspopup="dialog"
-              aria-controls="customize-metrics-popover"
-              onClick={() => setPopoverOpen((prev) => !prev)}
-            >
-              <img src={ASSETS.filterIcon} alt="" aria-hidden="true" width={16} height={16} />
-              <span>Customize metrics</span>
-              <span className="ig-customize-count tabular-nums">
-                {visibleMetrics.length} of {ALL_ANALYTICS_METRICS.length}
-              </span>
-              <ChevronDown
-                size={15}
-                aria-hidden="true"
-                className={`ig-customize-caret ${popoverOpen ? 'is-open' : ''}`}
-              />
-            </button>
-
-            <AnimatePresence>
-              {popoverOpen && (
-                <motion.div
-                  id="customize-metrics-popover"
-                  role="dialog"
-                  aria-label="Show metrics"
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                  transition={{ duration: prefersReducedMotion ? 0 : 0.14, ease: [0.22, 1, 0.36, 1] }}
-                  className="ig-customize-popover"
-                >
-                  <div className="ig-popover-header">
-                    <span className="ig-popover-title">Show metrics</span>
-                    <span className="ig-popover-count tabular-nums" aria-live="polite">
-                      {visibleMetrics.length} of {ALL_ANALYTICS_METRICS.length} shown
-                    </span>
-                  </div>
-
-                  <div className="ig-popover-options" role="group" aria-label="Visible KPI metrics">
-                    {METRIC_FILTER_OPTIONS.map((option) => {
-                      const checked = visibleSet.has(option.key);
-                      return (
-                        <label
-                          key={option.key}
-                          className={`ig-popover-row ${checked ? 'is-checked' : ''}`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => onToggleMetric(option.key)}
-                            className="ig-popover-checkbox"
-                          />
-                          <span>{option.label}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-
-                  <div className="ig-popover-footer">
-                    <button
-                      type="button"
-                      className="ig-popover-action"
-                      onClick={onSelectAllMetrics}
-                      disabled={allSelected}
-                    >
-                      Select all
-                    </button>
-                    <button
-                      type="button"
-                      className="ig-popover-action ig-popover-action--reset"
-                      onClick={onSelectAllMetrics}
-                      disabled={allSelected}
-                    >
-                      Reset to default
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          <CustomizeMetricsMenu
+            visibleMetrics={visibleMetrics}
+            onToggleMetric={onToggleMetric}
+            onSelectAllMetrics={onSelectAllMetrics}
+            align="left"
+          />
         </div>
       )}
 
       {visibleMetrics.length === 0 ? (
         <div className="ig-snapshot-empty">
-          <span style={{ fontSize: '14px', fontWeight: 500, color: 'var(--t800-ink)' }}>
+          <img
+            src={ASSETS.patternGatewayArches}
+            alt=""
+            aria-hidden="true"
+            className="ig-empty-arch-accent"
+          />
+          <span
+            style={{
+              position: 'relative',
+              zIndex: 1,
+              fontSize: '14px',
+              fontWeight: 500,
+              color: 'var(--t800-ink)',
+            }}
+          >
             No metrics selected
           </span>
           {onSelectAllMetrics && (
             <button
               type="button"
               className="t800-btn t800-btn-secondary"
+              style={{ position: 'relative', zIndex: 1 }}
               onClick={onSelectAllMetrics}
             >
               Reset to default
@@ -180,91 +86,147 @@ export function InstagramStats({
           )}
         </div>
       ) : (
-        <div className={`ig-snapshot-strip ig-snapshot-strip--${visibleMetrics.length}`}>
+        <div className={`ig-snapshot-strip glass-card ig-snapshot-strip--${visibleMetrics.length}`}>
+          <img
+            src={GLASS_ASSETS.patterns.facetedGlass}
+            alt=""
+            aria-hidden="true"
+            className="glass-pattern-corner glass-pattern-corner--faceted"
+            style={{ opacity: 0.14, width: '48%' }}
+          />
           {/* Metric 1 — Followers */}
           {visibleSet.has('followers') && (
-            <article className="ig-snapshot-cell">
-              <div className="ig-snapshot-copy">
+            <button
+              type="button"
+              className="ig-snapshot-cell"
+              onClick={() => setSelectedMetric('followers')}
+              aria-label={`Inspect Followers details: ${INSTAGRAM_METRICS.followers.toLocaleString('en-US')}${showFollowersTrend ? `, ${trends!.followers!.accessibleLabel}` : ''}`}
+            >
+              <img
+                src={GLASS_ASSETS.patterns.jaliFine}
+                alt=""
+                aria-hidden="true"
+                className="glass-pattern-corner glass-pattern-corner--jali"
+                style={{ opacity: 0.16, width: '98px', height: '98px', right: '-14px', bottom: '-18px' }}
+              />
+              <span className="ig-snapshot-copy" style={{ position: 'relative', zIndex: 1 }}>
                 <span className="ig-snapshot-label">Followers</span>
                 <strong className="ig-snapshot-value tabular-nums">
                   {INSTAGRAM_METRICS.followers.toLocaleString('en-US')}
                 </strong>
                 <span className="ig-snapshot-support">Instagram followers</span>
                 {showFollowersTrend && (
-                  <div style={{ marginTop: '6px' }}>
+                  <span style={{ marginTop: '4px' }}>
                     <TrendIndicator trend={trends!.followers} />
-                  </div>
+                  </span>
                 )}
-              </div>
+              </span>
 
-              <img
-                src={ASSETS.followersOutline}
-                alt=""
-                aria-hidden="true"
-                width={70}
-                height={47}
-                className="ig-snapshot-visual ig-snapshot-visual--followers"
-              />
-            </article>
+              <span className="ig-snapshot-trailing" style={{ position: 'relative', zIndex: 1 }}>
+                <span className="illustration-well illustration-well--lg" aria-hidden="true">
+                  <GlassIllustration
+                    src={GLASS_ASSETS.icons.customers}
+                    size={46}
+                    fallback={<Users size={24} color="var(--t800-cinnabar)" aria-hidden="true" />}
+                  />
+                </span>
+                <ChevronRight size={14} className="ig-snapshot-chevron" aria-hidden="true" />
+              </span>
+            </button>
           )}
 
           {/* Metric 2 — Posts */}
           {visibleSet.has('posts') && (
-            <article className="ig-snapshot-cell">
-              <div className="ig-snapshot-copy">
+            <button
+              type="button"
+              className="ig-snapshot-cell"
+              onClick={() => setSelectedMetric('posts')}
+              aria-label={`Inspect Posts details: ${INSTAGRAM_METRICS.posts}${showPostsTrend ? `, ${trends!.posts!.accessibleLabel}` : ''}`}
+            >
+              <img
+                src={GLASS_ASSETS.patterns.jaliFine}
+                alt=""
+                aria-hidden="true"
+                className="glass-pattern-corner glass-pattern-corner--jali"
+                style={{ opacity: 0.16, width: '98px', height: '98px', right: '-14px', bottom: '-18px' }}
+              />
+              <span className="ig-snapshot-copy" style={{ position: 'relative', zIndex: 1 }}>
                 <span className="ig-snapshot-label">Posts</span>
                 <strong className="ig-snapshot-value tabular-nums">
                   {INSTAGRAM_METRICS.posts}
                 </strong>
                 <span className="ig-snapshot-support">Published on profile</span>
                 {showPostsTrend && (
-                  <div style={{ marginTop: '6px' }}>
+                  <span style={{ marginTop: '4px' }}>
                     <TrendIndicator trend={trends!.posts} />
-                  </div>
+                  </span>
                 )}
-              </div>
+              </span>
 
-              <img
-                src={ASSETS.postsGrid50}
-                alt="50 marks representing the 50 published posts"
-                width={96}
-                height={48}
-                className="ig-snapshot-visual ig-snapshot-visual--posts"
-              />
-            </article>
+              <span className="ig-snapshot-trailing" style={{ position: 'relative', zIndex: 1 }}>
+                <span className="illustration-well illustration-well--lg" aria-hidden="true">
+                  <GlassIllustration
+                    src={GLASS_ASSETS.icons.marketing}
+                    size={46}
+                    fallback={<Megaphone size={24} color="var(--t800-cinnabar)" aria-hidden="true" />}
+                  />
+                </span>
+                <ChevronRight size={14} className="ig-snapshot-chevron" aria-hidden="true" />
+              </span>
+            </button>
           )}
 
           {/* Metric 3 — Best post engagement */}
           {visibleSet.has('engagement') && (
-            <article className="ig-snapshot-cell">
-              <div className="ig-snapshot-copy">
+            <button
+              type="button"
+              className="ig-snapshot-cell"
+              onClick={() => setSelectedMetric('engagement')}
+              aria-label={`Inspect Best post engagement details: ${INSTAGRAM_METRICS.bestPostEngagementPct.toFixed(1)}%${showEngagementTrend ? `, ${trends!.engagement!.accessibleLabel}` : ''}`}
+            >
+              <img
+                src={GLASS_ASSETS.patterns.jaliFine}
+                alt=""
+                aria-hidden="true"
+                className="glass-pattern-corner glass-pattern-corner--jali"
+                style={{ opacity: 0.16, width: '98px', height: '98px', right: '-14px', bottom: '-18px' }}
+              />
+              <span className="ig-snapshot-copy" style={{ position: 'relative', zIndex: 1 }}>
                 <span className="ig-snapshot-label">Best post engagement</span>
-                <div className="ig-snapshot-value-row">
+                <span className="ig-snapshot-value-row">
                   <strong className="ig-snapshot-value tabular-nums">
                     {INSTAGRAM_METRICS.bestPostEngagementPct.toFixed(1)}%
                   </strong>
                   <span className="ig-best-post-marker">Best post</span>
-                </div>
+                </span>
                 <span className="ig-snapshot-support">Top recorded post</span>
                 {showEngagementTrend && (
-                  <div style={{ marginTop: '6px' }}>
+                  <span style={{ marginTop: '4px' }}>
                     <TrendIndicator trend={trends!.engagement} />
-                  </div>
+                  </span>
                 )}
-              </div>
+              </span>
 
-              <img
-                src={ASSETS.bestPostMedal}
-                alt=""
-                aria-hidden="true"
-                width={56}
-                height={56}
-                className="ig-snapshot-visual ig-snapshot-visual--medal"
-              />
-            </article>
+              <span className="ig-snapshot-trailing" style={{ position: 'relative', zIndex: 1 }}>
+                <span className="illustration-well illustration-well--lg" aria-hidden="true">
+                  <GlassIllustration
+                    src={GLASS_ASSETS.icons.reports}
+                    size={46}
+                    fallback={<BarChart3 size={24} color="var(--t800-cinnabar)" aria-hidden="true" />}
+                  />
+                </span>
+                <ChevronRight size={14} className="ig-snapshot-chevron" aria-hidden="true" />
+              </span>
+            </button>
           )}
         </div>
       )}
+
+      <MetricDrilldownOverlay
+        metric={selectedMetric}
+        trend={selectedMetric ? trends?.[selectedMetric] : undefined}
+        onClose={() => setSelectedMetric(null)}
+      />
     </section>
   );
 }

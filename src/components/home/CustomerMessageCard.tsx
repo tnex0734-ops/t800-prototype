@@ -1,7 +1,8 @@
 import { MessageCircle, SkipForward } from 'lucide-react';
 import { motion, useDragControls, useMotionValue, useReducedMotion } from 'motion/react';
-import { ASSETS } from '../../data/demoData';
+import { ASSETS, GLASS_ASSETS } from '../../data/demoData';
 import type { DeckCardId } from '../../types/t800';
+import { GlassIllustration } from '../ui/GlassIllustration';
 
 interface CustomerMessageCardProps {
   activeCardId: DeckCardId;
@@ -76,7 +77,17 @@ export function CustomerMessageCard({
   const canSwipeDeck = !replySent && queueLength > 1;
 
   return (
-    <div style={{ position: 'relative', flexShrink: 0, paddingBottom: canSwipeDeck ? '10px' : 0 }}>
+    <div
+      style={{
+        position: 'relative',
+        flex: '1 1 auto',
+        minHeight: 'fit-content',
+        maxHeight: '286px',
+        display: 'flex',
+        flexDirection: 'column',
+        paddingBottom: canSwipeDeck ? '10px' : 0,
+      }}
+    >
       {/* Stacked background card layers (visible depth cue when multiple chats are queued) */}
       {canSwipeDeck && (
         <>
@@ -114,6 +125,7 @@ export function CustomerMessageCard({
       <motion.section
         key={`${activeCardId}-${replySent ? 'done' : 'pending'}`}
         aria-label="Customer message card"
+        className="glass-card"
         drag={canSwipeDeck && !prefersReducedMotion ? 'x' : false}
         dragListener={false}
         dragControls={dragControls}
@@ -142,19 +154,31 @@ export function CustomerMessageCard({
           position: 'relative',
           zIndex: 2,
           overflow: 'hidden',
-          background: replySent ? 'var(--t800-task-reward-surface)' : 'var(--t800-surface)',
-          border: replySent
-            ? '1px solid var(--t800-task-reward-border)'
-            : '1px solid var(--t800-line)',
+          flex: '1 1 auto',
+          background: replySent ? 'var(--t800-task-reward-surface)' : undefined,
+          borderColor: replySent ? 'var(--t800-task-reward-border)' : undefined,
           borderRadius: '18px',
-          padding: '12px 14px',
+          padding: '14px 16px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '9px',
+          justifyContent: 'space-between',
+          gap: '12px',
         }}
       >
+        <img
+          src={GLASS_ASSETS.patterns.facetedGlass}
+          alt=""
+          aria-hidden="true"
+          className="glass-pattern-corner glass-pattern-corner--faceted"
+        />
+        <img
+          src={GLASS_ASSETS.patterns.jaliFine}
+          alt=""
+          aria-hidden="true"
+          className="glass-pattern-corner glass-pattern-corner--jali"
+        />
         {replySent ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1, gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <img
@@ -183,6 +207,8 @@ export function CustomerMessageCard({
                     fontSize: '12px',
                     fontWeight: 600,
                     color: 'var(--t800-ink)',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
                   }}
                 >
                   <img
@@ -193,7 +219,7 @@ export function CustomerMessageCard({
                     height={14}
                     style={{ width: '14px', height: '14px' }}
                   />
-                  <span>XP collected</span>
+                  <span>Star collected</span>
                 </span>
               )}
             </div>
@@ -208,7 +234,8 @@ export function CustomerMessageCard({
                 style={{ width: '32px', height: '32px', objectFit: 'contain', flexShrink: 0 }}
               />
               <p style={{ fontSize: '14px', color: 'var(--t800-ink-soft)' }}>
-                Saved locally for {safeSender} · {remainingChatsCount} chats waiting in queue.
+                Saved locally for {safeSender} · {remainingChatsCount}{' '}
+                {remainingChatsCount === 1 ? 'chat' : 'chats'} waiting in queue.
               </p>
             </div>
 
@@ -233,7 +260,8 @@ export function CustomerMessageCard({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: '8px',
+                flexWrap: 'wrap',
+                gap: '6px 8px',
               }}
             >
               <div
@@ -242,20 +270,20 @@ export function CustomerMessageCard({
                   alignItems: 'center',
                   gap: '10px',
                   minWidth: 0,
-                  flex: 1,
+                  flex: '1 1 160px',
                 }}
               >
                 <span
                   aria-hidden="true"
                   style={{
-                    width: '36px',
-                    height: '36px',
+                    width: '38px',
+                    height: '38px',
                     borderRadius: '999px',
                     background: 'var(--t800-cinnabar-tint)',
                     border: '1px solid rgba(169, 67, 48, 0.2)',
                     color: 'var(--t800-cinnabar)',
                     fontFamily: 'var(--t800-font-ui)',
-                    fontSize: '14px',
+                    fontSize: '15px',
                     fontWeight: 700,
                     display: 'grid',
                     placeItems: 'center',
@@ -264,28 +292,47 @@ export function CustomerMessageCard({
                 >
                   {initial}
                 </span>
-                <span
-                  style={{
-                    fontFamily: 'var(--t800-font-ui)',
-                    fontSize: '15px',
-                    fontWeight: 700,
-                    color: 'var(--t800-ink)',
-                    lineHeight: 1.25,
-                    overflowWrap: 'anywhere',
-                  }}
-                >
-                  {safeSender}
-                </span>
+                <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' }}>
+                  <span
+                    style={{
+                      fontFamily: 'var(--t800-font-ui)',
+                      fontSize: '16px',
+                      fontWeight: 700,
+                      color: 'var(--t800-ink)',
+                      lineHeight: 1.2,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {safeSender}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      color: 'var(--t800-ink-soft)',
+                      lineHeight: 1.25,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Wedding · 60 pieces
+                  </span>
+                </div>
               </div>
 
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                <img
-                  src={ASSETS.taskGiftMarker}
-                  alt=""
-                  aria-hidden="true"
-                  width={18}
-                  height={18}
-                  style={{ width: '18px', height: '18px', objectFit: 'contain', flexShrink: 0 }}
+                <GlassIllustration
+                  src={GLASS_ASSETS.icons.chats}
+                  size={24}
+                  fallback={
+                    <img
+                      src={ASSETS.taskGiftMarker}
+                      alt=""
+                      aria-hidden="true"
+                      width={18}
+                      height={18}
+                      style={{ width: '18px', height: '18px', objectFit: 'contain', flexShrink: 0 }}
+                    />
+                  }
                 />
                 <span
                   className="tabular-nums"
@@ -314,16 +361,18 @@ export function CustomerMessageCard({
               style={{
                 position: 'relative',
                 zIndex: 1,
-                background: 'rgba(244, 240, 232, 0.56)',
-                borderRadius: '12px',
-                padding: '10px 12px',
+                background: 'rgba(244, 240, 232, 0.62)',
+                borderRadius: '14px',
+                padding: '14px 15px',
+                display: 'flex',
+                alignItems: 'center',
               }}
             >
               <p
                 style={{
                   fontFamily: 'var(--t800-font-ui)',
-                  fontSize: '15px',
-                  lineHeight: 1.38,
+                  fontSize: '16px',
+                  lineHeight: 1.44,
                   fontWeight: 500,
                   color: 'var(--t800-ink)',
                   textAlign: 'left',
@@ -349,14 +398,14 @@ export function CustomerMessageCard({
                 className="t800-btn t800-btn-primary t800-reply-cta"
                 style={{
                   flex: 1,
-                  minHeight: '48px',
+                  minHeight: '52px',
                   fontSize: '15px',
                   fontWeight: 600,
                 }}
                 onClick={onReply}
               >
                 <MessageCircle size={18} aria-hidden="true" />
-                <span>Reply</span>
+                <span>{isPriya && safeSender === 'priya_gifts' ? 'Reply to Priya' : 'Reply'}</span>
               </button>
 
               {canSwipeDeck && (
@@ -367,8 +416,8 @@ export function CustomerMessageCard({
                   title="Skip to back of stack (or swipe left)"
                   style={{
                     minWidth: '48px',
-                    minHeight: '48px',
-                    padding: '0 12px',
+                    minHeight: '52px',
+                    padding: '0 14px',
                     flexShrink: 0,
                   }}
                   onClick={onSkipToBack}

@@ -417,7 +417,7 @@ export function MobileChatDetail({
                     height={12}
                     style={{ width: '12px', height: '12px' }}
                   />
-                  <span>XP collected</span>
+                  <span>Star collected</span>
                 </span>
               )}
             </div>

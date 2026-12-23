@@ -9,6 +9,7 @@ import {
 import {
   ASSETS,
   FEATURED_CUSTOMER_TASK,
+  GLASS_ASSETS,
   INITIAL_DECK_QUEUE,
   ORDER_ATTENTION,
   TEAM_MEMBERS,
@@ -21,6 +22,7 @@ import { MobileBottomNav } from '../shell/MobileBottomNav';
 import { ModulePlaceholderView } from '../shell/ModulePlaceholderView';
 import { MoreSheet } from '../shell/MoreSheet';
 import { AnimatedCount } from '../ui/AnimatedCount';
+import { GlassIllustration } from '../ui/GlassIllustration';
 import { CustomerMessageCard } from './CustomerMessageCard';
 import { MobileChatDetail } from './MobileChatDetail';
 import { MobileChatsList } from './MobileChatsList';
@@ -174,7 +176,8 @@ export function ArunHomeScreen({
       label: 'Chats',
       ownerNote: 'Your queue',
       status: `${pendingChatCount} waiting`,
-      icon: <MessageCircle size={18} strokeWidth={1.9} aria-hidden="true" />,
+      iconSrc: GLASS_ASSETS.icons.chats,
+      fallbackIcon: <MessageCircle size={16} strokeWidth={1.9} aria-hidden="true" />,
       onClick: () => setScreen({ kind: 'chats-list' }),
     },
     {
@@ -182,7 +185,8 @@ export function ArunHomeScreen({
       label: 'Follow-ups',
       ownerNote: 'Your queue',
       status: `${pendingFollowUpCount} waiting`,
-      icon: <Clock size={18} strokeWidth={1.9} aria-hidden="true" />,
+      iconSrc: GLASS_ASSETS.icons.followUp,
+      fallbackIcon: <Clock size={16} strokeWidth={1.9} aria-hidden="true" />,
       onClick: () => setScreen({ kind: 'follow-ups' }),
     },
     {
@@ -190,7 +194,8 @@ export function ArunHomeScreen({
       label: 'Post approvals',
       ownerNote: 'Mohan · Owner',
       status: `${pendingApprovalCount} waiting`,
-      icon: <Images size={18} strokeWidth={1.9} aria-hidden="true" />,
+      iconSrc: GLASS_ASSETS.icons.approvalChecklist,
+      fallbackIcon: <Images size={16} strokeWidth={1.9} aria-hidden="true" />,
       onClick: () => setScreen({ kind: 'approvals' }),
     },
   ];
@@ -298,13 +303,12 @@ export function ArunHomeScreen({
             {/* 2. Highlighted Team Reward Card */}
             <TeamMissionStrip onOpenLeaderboard={() => setIsLeaderboardOpen(true)} />
 
-            {/* 3. Single Grouped "Today's work" Card (hairline border, no heavy card shadow) */}
+            {/* 3. Single Grouped "Today's work" Card (frosted glass surface, hairline rows) */}
             <section
               aria-label="Today's work"
+              className="glass-card"
               style={{
                 flexShrink: 0,
-                background: 'var(--t800-surface-raised)',
-                border: '1px solid var(--t800-line)',
                 borderRadius: 'var(--t800-radius-card)',
                 overflow: 'hidden',
               }}
@@ -344,26 +348,21 @@ export function ArunHomeScreen({
                     key={row.id}
                     type="button"
                     className="t800-work-row"
-                    style={{ padding: '7px 14px', minHeight: '44px' }}
+                    style={{ padding: '6px 14px', minHeight: '44px' }}
                     onClick={row.onClick}
                     aria-label={`${row.label}, ${row.status}, ${row.ownerNote}`}
                   >
                     <span style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
                       <span
+                        className="illustration-well illustration-well--sm"
+                        style={{ width: '30px', height: '30px', padding: '2px' }}
                         aria-hidden="true"
-                        style={{
-                          width: '28px',
-                          height: '28px',
-                          borderRadius: '8px',
-                          background: 'rgba(244, 240, 232, 0.85)',
-                          border: '1px solid rgba(39, 37, 34, 0.08)',
-                          color: 'var(--t800-ink-soft)',
-                          display: 'grid',
-                          placeItems: 'center',
-                          flexShrink: 0,
-                        }}
                       >
-                        {row.icon}
+                        <GlassIllustration
+                          src={row.iconSrc}
+                          size={24}
+                          fallback={row.fallbackIcon}
+                        />
                       </span>
                       <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', minWidth: 0 }}>
                         <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--t800-ink)', lineHeight: 1.2 }}>
@@ -395,27 +394,22 @@ export function ArunHomeScreen({
                     minHeight: '46px',
                     borderBottom: 'none',
                     borderTop: '1px solid rgba(39, 37, 34, 0.12)',
-                    background: 'rgba(244, 240, 232, 0.55)',
+                    background: 'rgba(232, 217, 200, 0.36)',
                   }}
                   onClick={() => setScreen({ kind: 'module', moduleId: 'orders' })}
                   aria-label={`Orders, ${ORDER_ATTENTION.openCount} open, ${ORDER_ATTENTION.advanceDueCount} advance due on ${ORDER_ATTENTION.advanceDueOrderId}`}
                 >
                   <span style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
                     <span
+                      className="illustration-well illustration-well--sm"
+                      style={{ width: '30px', height: '30px', padding: '2px' }}
                       aria-hidden="true"
-                      style={{
-                        width: '28px',
-                        height: '28px',
-                        borderRadius: '8px',
-                        background: 'rgba(244, 230, 209, 0.75)',
-                        border: '1px solid rgba(182, 138, 75, 0.24)',
-                        color: 'var(--t800-waiting-text)',
-                        display: 'grid',
-                        placeItems: 'center',
-                        flexShrink: 0,
-                      }}
                     >
-                      <ReceiptText size={16} strokeWidth={1.9} aria-hidden="true" />
+                      <GlassIllustration
+                        src={GLASS_ASSETS.icons.orders}
+                        size={24}
+                        fallback={<ReceiptText size={16} strokeWidth={1.9} aria-hidden="true" />}
+                      />
                     </span>
                     <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', minWidth: 0 }}>
                       <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--t800-ink)', lineHeight: 1.2 }}>
@@ -435,15 +429,15 @@ export function ArunHomeScreen({
               </div>
             </section>
 
-            {/* 4. "Your next move" — anchored at bottom right above Bottom Nav (Fitts's law + stacked deck) */}
+            {/* 4. "Your next reply" — fills reclaimed space down to Bottom Nav (Fitts's law + stacked deck) */}
             <div
               style={{
-                marginTop: 'auto',
+                flex: 1,
+                minHeight: 'fit-content',
                 paddingTop: '4px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '7px',
-                flexShrink: 0,
+                gap: '8px',
               }}
             >
               <div
@@ -451,30 +445,59 @@ export function ArunHomeScreen({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '4px 8px',
                   padding: '0 2px',
+                  flexShrink: 0,
                 }}
               >
-                <h2
+                <div
                   style={{
-                    fontSize: '15px',
-                    fontWeight: 700,
-                    color: 'var(--t800-ink)',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '6px',
+                    gap: '8px',
+                    flexWrap: 'wrap',
                   }}
                 >
-                  <img
-                    src={ASSETS.nextAction}
-                    alt=""
-                    aria-hidden="true"
-                    width={16}
-                    height={16}
-                    style={{ width: '16px', height: '16px' }}
-                  />
-                  <span>Your next move</span>
-                </h2>
-                <span style={{ fontSize: '12px', color: 'var(--t800-ink-soft)' }}>
+                  <h2
+                    style={{
+                      fontSize: '15px',
+                      fontWeight: 700,
+                      color: 'var(--t800-ink)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                    }}
+                  >
+                    <img
+                      src={ASSETS.nextAction}
+                      alt=""
+                      aria-hidden="true"
+                      width={16}
+                      height={16}
+                      style={{ width: '16px', height: '16px' }}
+                    />
+                    <span>Your next reply</span>
+                  </h2>
+                  <span
+                    className="tabular-nums"
+                    aria-live="polite"
+                    style={{
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      background: 'rgba(226, 217, 206, 0.58)',
+                      border: '1px solid var(--t800-line)',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      lineHeight: 1.35,
+                      color: 'var(--t800-ink-soft)',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {pendingChatCount === 0 ? 'All caught up' : `${pendingChatCount} to reply`}
+                  </span>
+                </div>
+                <span style={{ fontSize: '12px', color: 'var(--t800-ink-soft)', whiteSpace: 'nowrap' }}>
                   {replySent ? 'Done' : 'Swipe left to skip'}
                 </span>
               </div>

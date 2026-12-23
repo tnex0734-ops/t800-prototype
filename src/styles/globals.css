@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './glass.css';
 
 *,
 *::before,
@@ -102,7 +103,7 @@ img {
 }
 
 .proto-bar-inner {
-  max-width: 1440px;
+  max-width: 100%;
   margin: 0 auto;
   display: flex;
   align-items: center;

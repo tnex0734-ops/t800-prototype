@@ -111,7 +111,7 @@ export function PostReviewOverlay({
                 <div>
                   Format: {post.formatLabel} · {post.photoCount} photos
                 </div>
-                <div>{post.hashtagCount} hashtags included · Hashtag names aren&apos;t supplied</div>
+                <div>{post.hashtagCount} hashtags · {post.hashtagCount} hashtag values not supplied</div>
               </div>
 
               <form

@@ -9,14 +9,16 @@ import {
   Pencil,
   RotateCcw,
 } from 'lucide-react';
-import { POST_APPROVALS, SILVER_DIYA_PHOTOS } from '../../data/demoData';
+import { GLASS_ASSETS, POST_APPROVALS, SILVER_DIYA_PHOTOS } from '../../data/demoData';
 import { stepCarouselIndex } from './instagramHelpers';
+import { SafeProductImage } from './SafeProductImage';
 
 interface PostApprovalCardProps {
   activePhotoIndex: number;
   onSelectPhoto: (index: number) => void;
   postApproved: boolean;
   isApproving: boolean;
+  approvalNotice: string | null;
   editedSchedule: string;
   demoCaption: string;
   reviewNote: string;
@@ -31,6 +33,7 @@ export function PostApprovalCard({
   onSelectPhoto,
   postApproved,
   isApproving,
+  approvalNotice,
   editedSchedule,
   demoCaption,
   reviewNote,
@@ -49,9 +52,17 @@ export function PostApprovalCard({
   return (
     <section aria-labelledby="upcoming-approvals-heading" className="ig-approvals-section">
       <div className="ig-approvals-header">
-        <h2 id="upcoming-approvals-heading" className="ig-section-heading">
-          Upcoming post approvals
-        </h2>
+        <div className="ig-approvals-title-group">
+          <h2 id="upcoming-approvals-heading" className="ig-section-heading">
+            Upcoming post approvals
+          </h2>
+          {remainingAwaiting > 0 && (
+            <span className="ig-review-cue">
+              <span className="ig-review-cue-dot" aria-hidden="true" />
+              <span>Needs your review</span>
+            </span>
+          )}
+        </div>
         <span
           aria-live="polite"
           className={`t800-badge tabular-nums ${
@@ -62,8 +73,38 @@ export function PostApprovalCard({
         </span>
       </div>
 
+      {approvalNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`ig-inline-feedback ${postApproved ? 'is-success' : 'is-neutral'}`}
+        >
+          <span className="ig-inline-feedback-text">
+            {postApproved && <CheckCircle2 size={15} aria-hidden="true" />}
+            <span>{approvalNotice}</span>
+          </span>
+          {postApproved && (
+            <button
+              type="button"
+              className="ig-inline-feedback-action"
+              onClick={onResetApproval}
+            >
+              <RotateCcw size={13} aria-hidden="true" />
+              <span>Undo</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Three-zone editorial featured approval card */}
-      <article className={`ig-post-card ${postApproved ? 'ig-post-card--approved' : ''}`}>
+      <article className={`ig-post-card glass-card ${postApproved ? 'ig-post-card--approved' : ''}`}>
+        <img
+          src={GLASS_ASSETS.patterns.facetedGlass}
+          alt=""
+          aria-hidden="true"
+          className="glass-pattern-corner glass-pattern-corner--faceted"
+          style={{ width: '36%', opacity: 0.14 }}
+        />
         {/* Zone 1: Media & 3-photo carousel preview */}
         <div className="ig-post-media-col">
           <button
@@ -72,7 +113,7 @@ export function PostApprovalCard({
             onClick={onOpenDetails}
             aria-label={`View full details and photos for ${post.productName}`}
           >
-            <img
+            <SafeProductImage
               src={currentPhoto.src}
               alt={currentPhoto.alt}
               className="ig-post-hero-img"
@@ -110,7 +151,7 @@ export function PostApprovalCard({
                     aria-label={`Show ${photo.shortLabel} of ${SILVER_DIYA_PHOTOS.length}`}
                     aria-pressed={isSelected}
                   >
-                    <img src={photo.src} alt="" aria-hidden="true" />
+                    <SafeProductImage src={photo.src} alt="" compact />
                   </button>
                 );
               })}
@@ -138,7 +179,7 @@ export function PostApprovalCard({
               {postApproved && (
                 <span className="t800-badge t800-badge-success t800-check-pop">
                   <CheckCircle2 size={13} aria-hidden="true" />
-                  <span>Approved in demo</span>
+                  <span>{post.productName} approved</span>
                 </span>
               )}
             </div>
@@ -158,7 +199,7 @@ export function PostApprovalCard({
 
             {postApproved && (
               <p className="ig-post-status-note">
-                Approved in local demo preview — not published to Instagram.
+                Local demo approval only — not published to Instagram.
               </p>
             )}
 
@@ -198,7 +239,7 @@ export function PostApprovalCard({
               </div>
             ) : (
               <p className="ig-caption-missing">
-                Caption copy isn&apos;t included in the supplied sample data.
+                Caption text not supplied in sample data.
               </p>
             )}
 
@@ -216,7 +257,9 @@ export function PostApprovalCard({
                   ))}
                 </div>
               ) : (
-                <span className="ig-hashtag-missing">Hashtag names aren&apos;t supplied</span>
+                <span className="ig-hashtag-missing">
+                  Individual hashtag names were not supplied in the sample data.
+                </span>
               )}
             </div>
           </div>

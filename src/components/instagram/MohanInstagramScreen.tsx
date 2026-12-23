@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, RefreshCw } from 'lucide-react';
 import { POST_APPROVALS, TEAM_MEMBERS } from '../../data/demoData';
-import type { BrandWatchConfig, ModuleId, WatchedBrandItem } from '../../types/t800';
+import type {
+  BrandWatchConfig,
+  ModuleId,
+  ReviewChecklistState,
+  WatchedBrandItem,
+} from '../../types/t800';
 import { DesktopSidebar } from '../shell/DesktopSidebar';
 import { ModulePlaceholderView } from '../shell/ModulePlaceholderView';
 import {
@@ -10,6 +15,7 @@ import {
   type BrandFocusFilter,
   toggleMetricSelection,
 } from './instagramHelpers';
+import { CustomizeMetricsMenu } from './CustomizeMetricsMenu';
 import { InstagramStats } from './InstagramStats';
 import { PostApprovalCard } from './PostApprovalCard';
 import { PostDetailsOverlay } from './PostDetailsOverlay';
@@ -59,6 +65,14 @@ export function MohanInstagramScreen({
   const [isUpdating, setIsUpdating] = useState(false);
   const [isApproving, setIsApproving] = useState(false);
   const [demoCaption, setDemoCaption] = useState('');
+  const [approvalNotice, setApprovalNotice] = useState<string | null>(null);
+  const [brandNotice, setBrandNotice] = useState<string | null>(null);
+  const [reviewChecklist, setReviewChecklist] = useState<ReviewChecklistState>({
+    photos: false,
+    caption: false,
+    hashtags: false,
+    schedule: false,
+  });
 
   const [visibleMetrics, setVisibleMetrics] = useState<AnalyticsMetricKey[]>([
     ...ALL_ANALYTICS_METRICS,
@@ -107,12 +121,35 @@ export function MohanInstagramScreen({
     approveTimerRef.current = window.setTimeout(() => {
       setIsApproving(false);
       onApprovePost();
+      setApprovalNotice(`${POST_APPROVALS.featuredPost.productName} approved (local demo)`);
       approveTimerRef.current = null;
     }, 180);
   };
 
+  const handleResetApprovalClick = () => {
+    onResetApproval();
+    setApprovalNotice('Approval undone — returned to pending queue');
+  };
+
+  const handleBrandSave = (
+    handle: string,
+    nextConfig: BrandWatchConfig,
+    cleared = false
+  ) => {
+    onSaveBrandConfig(handle, nextConfig);
+    setBrandNotice(
+      cleared
+        ? `Watch focus cleared for ${handle}`
+        : `Watch focus saved for ${handle}`
+    );
+  };
+
+  const handleToggleChecklist = (key: keyof ReviewChecklistState) => {
+    setReviewChecklist((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
   return (
-    <div className="ig-shell" style={cleanViewport ? { minHeight: '100vh' } : undefined}>
+    <div className={`ig-shell ${cleanViewport ? 'ig-shell--clean' : ''}`}>
       <DesktopSidebar
         activeModule={activeModule}
         onSelectModule={setActiveModule}
@@ -152,6 +189,15 @@ export function MohanInstagramScreen({
                   ) : null}
                 </div>
 
+                <CustomizeMetricsMenu
+                  visibleMetrics={visibleMetrics}
+                  onToggleMetric={(key) =>
+                    setVisibleMetrics((prev) => toggleMetricSelection(prev, key))
+                  }
+                  onSelectAllMetrics={() => setVisibleMetrics([...ALL_ANALYTICS_METRICS])}
+                  align="right"
+                />
+
                 <button
                   type="button"
                   className="t800-btn t800-btn-primary"
@@ -168,8 +214,9 @@ export function MohanInstagramScreen({
               </div>
             </header>
 
-            {/* Customize metrics popover + adaptive KPI strip with preserved trend lines */}
+            {/* Adaptive KPI strip with preserved trend indicators & drill-down overlays */}
             <InstagramStats
+              hideToolbar
               visibleMetrics={visibleMetrics}
               onToggleMetric={(key) =>
                 setVisibleMetrics((prev) => toggleMetricSelection(prev, key))
@@ -213,19 +260,21 @@ export function MohanInstagramScreen({
                 onSelectPhoto={setActivePhotoIndex}
                 postApproved={postApproved}
                 isApproving={isApproving}
+                approvalNotice={approvalNotice}
                 editedSchedule={editedSchedule}
                 demoCaption={demoCaption}
                 reviewNote={reviewNote}
                 onOpenDetails={() => setIsDetailsOpen(true)}
                 onEdit={() => setIsEditOpen(true)}
                 onApprove={handleApproveClick}
-                onResetApproval={onResetApproval}
+                onResetApproval={handleResetApprovalClick}
               />
 
               <WatchedBrands
                 brandConfigs={brandConfigs}
                 focusFilter={brandFocusFilter}
                 searchQuery={brandSearchQuery}
+                brandNotice={brandNotice}
                 onChangeFocusFilter={setBrandFocusFilter}
                 onChangeQuery={setBrandSearchQuery}
                 onResetFilters={() => {
@@ -245,10 +294,12 @@ export function MohanInstagramScreen({
               scheduleLabel={editedSchedule}
               demoCaption={demoCaption}
               reviewNote={reviewNote}
+              checklist={reviewChecklist}
+              onToggleChecklist={handleToggleChecklist}
               onClose={() => setIsDetailsOpen(false)}
               onOpenEdit={() => setIsEditOpen(true)}
               onApprove={handleApproveClick}
-              onResetApproval={onResetApproval}
+              onResetApproval={handleResetApprovalClick}
             />
 
             <PostReviewOverlay
@@ -267,7 +318,7 @@ export function MohanInstagramScreen({
               brand={selectedBrand}
               config={activeBrandConfig}
               onClose={() => setSelectedBrand(null)}
-              onSave={onSaveBrandConfig}
+              onSave={handleBrandSave}
             />
           </>
         ) : (

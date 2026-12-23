@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { RotateCcw, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { WATCH_FOCUS_OPTIONS } from '../../data/demoData';
+import { OTHER_WATCH_FOCUS_LABEL, WATCH_FOCUS_OPTIONS } from '../../data/demoData';
 import type { BrandWatchConfig, WatchedBrandItem } from '../../types/t800';
 import { useDialogAccessibility } from './instagramHelpers';
 
@@ -9,12 +9,12 @@ interface WatchedBrandOverlayProps {
   brand: WatchedBrandItem | null;
   config: BrandWatchConfig;
   onClose: () => void;
-  onSave: (handle: string, nextConfig: BrandWatchConfig) => void;
+  onSave: (handle: string, nextConfig: BrandWatchConfig, cleared?: boolean) => void;
 }
 
 /**
- * Editable brand detail side drawer allowing Mohan to assign local watch focus
- * options and optional notes without inventing brand intelligence or metrics.
+ * Editable brand detail side drawer allowing Mohan to assign, edit, or clear
+ * local watch focus options (including Other free text) and optional notes.
  */
 export function WatchedBrandOverlay({
   brand,
@@ -27,16 +27,24 @@ export function WatchedBrandOverlay({
   const closeRef = useRef<HTMLButtonElement | null>(null);
 
   const [selectedFocuses, setSelectedFocuses] = useState<string[]>(config.focuses);
+  const [otherFocusText, setOtherFocusText] = useState(config.otherFocusText ?? '');
   const [notesDraft, setNotesDraft] = useState(config.notes);
 
   useEffect(() => {
     if (brand) {
       setSelectedFocuses(config.focuses);
+      setOtherFocusText(config.otherFocusText ?? '');
       setNotesDraft(config.notes);
     }
   }, [brand, config]);
 
   useDialogAccessibility(Boolean(brand), onClose, drawerRef, closeRef);
+
+  const isOtherSelected = selectedFocuses.includes(OTHER_WATCH_FOCUS_LABEL);
+  const hasExistingConfig =
+    config.focuses.length > 0 ||
+    Boolean(config.otherFocusText?.trim()) ||
+    config.notes.trim().length > 0;
 
   const toggleFocus = (option: string) => {
     setSelectedFocuses((prev) =>
@@ -49,8 +57,19 @@ export function WatchedBrandOverlay({
     if (!brand) return;
     onSave(brand.handle, {
       focuses: selectedFocuses,
+      otherFocusText: isOtherSelected ? otherFocusText.trim() : '',
       notes: notesDraft.trim(),
     });
+    onClose();
+  };
+
+  const handleClearFocus = () => {
+    if (!brand) return;
+    onSave(
+      brand.handle,
+      { focuses: [], otherFocusText: '', notes: '' },
+      true
+    );
     onClose();
   };
 
@@ -153,25 +172,44 @@ export function WatchedBrandOverlay({
                     Watch focus
                   </legend>
                   <p style={{ fontSize: '13px', color: 'var(--t800-ink-soft)', marginBottom: '6px' }}>
-                    Choose what Mohan wants to monitor for {brand.handle} in this demo.
+                    Options to configure in this demo — not supplied facts about {brand.handle}.
                   </p>
 
                   <div className="ig-brand-focus-options">
                     {WATCH_FOCUS_OPTIONS.map((option) => {
                       const checked = selectedFocuses.includes(option);
                       return (
-                        <label
-                          key={option}
-                          className={`ig-brand-focus-row ${checked ? 'is-checked' : ''}`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggleFocus(option)}
-                            className="ig-popover-checkbox"
-                          />
-                          <span>{option}</span>
-                        </label>
+                        <div key={option}>
+                          <label
+                            className={`ig-brand-focus-row ${checked ? 'is-checked' : ''}`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleFocus(option)}
+                              className="ig-popover-checkbox"
+                            />
+                            <span>
+                              {option === OTHER_WATCH_FOCUS_LABEL ? 'Other (free text)' : option}
+                            </span>
+                          </label>
+
+                          {option === OTHER_WATCH_FOCUS_LABEL && checked && (
+                            <div className="ig-brand-other-wrap">
+                              <label htmlFor="brand-other-focus" className="sr-only">
+                                Custom watch focus
+                              </label>
+                              <input
+                                id="brand-other-focus"
+                                type="text"
+                                value={otherFocusText}
+                                onChange={(e) => setOtherFocusText(e.target.value)}
+                                placeholder="Specify custom focus (e.g., festive packaging)..."
+                                className="ig-form-control"
+                              />
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
@@ -210,8 +248,18 @@ export function WatchedBrandOverlay({
                 borderTop: '1px solid var(--t800-line)',
               }}
             >
-              <div style={{ fontSize: '12px', color: 'var(--t800-ink-soft)' }}>
-                Saved in local frontend demo state only.
+              <div className="ig-brand-drawer-meta">
+                <span>Saved in local frontend demo state only.</span>
+                {hasExistingConfig && (
+                  <button
+                    type="button"
+                    className="ig-clear-link"
+                    onClick={handleClearFocus}
+                  >
+                    <RotateCcw size={13} aria-hidden="true" />
+                    <span>Clear focus</span>
+                  </button>
+                )}
               </div>
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button

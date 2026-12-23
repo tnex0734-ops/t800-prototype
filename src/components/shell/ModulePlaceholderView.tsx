@@ -1,12 +1,14 @@
 import { ArrowLeft } from 'lucide-react';
 import {
   ASSETS,
+  GLASS_ASSETS,
   MODULES,
   ORDER_ATTENTION,
   TEAM_MEMBERS,
   TEAM_MISSION,
 } from '../../data/demoData';
 import type { ModuleId } from '../../types/t800';
+import { GlassIllustration } from '../ui/GlassIllustration';
 import { ModuleIcon } from './moduleIcons';
 
 interface ModulePlaceholderViewProps {
@@ -55,7 +57,13 @@ export function ModulePlaceholderView({
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <ModuleIcon id={moduleId} size={20} />
+            <span className="illustration-well illustration-well--sm" aria-hidden="true">
+              <GlassIllustration
+                src={GLASS_ASSETS.icons[moduleId]}
+                size={26}
+                fallback={<ModuleIcon id={moduleId} size={20} />}
+              />
+            </span>
             <h2 style={{ fontSize: '20px', fontWeight: 700 }}>{mod.label}</h2>
           </div>
 

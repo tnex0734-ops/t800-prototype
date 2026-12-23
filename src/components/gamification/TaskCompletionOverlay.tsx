@@ -9,8 +9,8 @@ interface TaskCompletionOverlayProps {
 }
 
 /**
- * Upfront Swiggy-style completion celebration overlay shown briefly after a successful
- * local demo send before redirecting back to Arun's Home to collect XP at the top.
+ * Upfront completion confirmation overlay shown briefly after a successful
+ * local demo send before returning to Arun's Home. Never invents XP amounts.
  */
 export function TaskCompletionOverlay({
   open,
@@ -32,7 +32,7 @@ export function TaskCompletionOverlay({
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label="Reply sent confirmation"
+      aria-label="Task completed confirmation"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -48,14 +48,17 @@ export function TaskCompletionOverlay({
       }}
     >
       <motion.div
-        initial={prefersReducedMotion ? false : { scale: 0.86, opacity: 0, y: 12 }}
+        initial={prefersReducedMotion ? false : { scale: 0.88, opacity: 0, y: 12 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
         style={{
+          position: 'relative',
+          overflow: 'hidden',
+          isolation: 'isolate',
           width: '100%',
           maxWidth: '310px',
           background: 'var(--t800-surface)',
-          border: '1.5px solid var(--t800-task-reward-border)',
+          border: '1px solid var(--t800-task-reward-border)',
           borderRadius: '24px',
           padding: '24px 20px 20px',
           boxShadow: 'var(--t800-shadow-overlay)',
@@ -66,8 +69,35 @@ export function TaskCompletionOverlay({
           gap: '12px',
         }}
       >
-        {/* Swiggy-inspired animated checkmark circle + subtle opening gift accent */}
-        <div style={{ position: 'relative', width: '76px', height: '76px', display: 'grid', placeItems: 'center' }}>
+        {/* Single quiet radial-rosette watermark for milestone surface */}
+        <img
+          src={ASSETS.patternRadialRosette}
+          alt=""
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            right: '-36px',
+            bottom: '-36px',
+            width: '160px',
+            height: '160px',
+            objectFit: 'cover',
+            opacity: 0.06,
+            pointerEvents: 'none',
+            zIndex: 0,
+          }}
+        />
+
+        {/* Animated checkmark circle + subtle opening gift accent */}
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 1,
+            width: '76px',
+            height: '76px',
+            display: 'grid',
+            placeItems: 'center',
+          }}
+        >
           <motion.svg
             width="72"
             height="72"
@@ -111,20 +141,20 @@ export function TaskCompletionOverlay({
           />
         </div>
 
-        <div>
+        <div style={{ position: 'relative', zIndex: 1 }}>
           <h2
             style={{
               fontFamily: 'var(--t800-font-display)',
-              fontSize: '20px',
+              fontSize: '22px',
               fontWeight: 700,
               color: 'var(--t800-ink)',
               lineHeight: 1.2,
             }}
           >
-            Reply added!
+            Task completed
           </h2>
           <p style={{ fontSize: '13px', color: 'var(--t800-ink-soft)', marginTop: '4px' }}>
-            Saved locally in this demo · returning to Home…
+            Saved locally · returning to Home…
           </p>
         </div>
 
@@ -134,12 +164,14 @@ export function TaskCompletionOverlay({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.22, delay: prefersReducedMotion ? 0 : 0.25 }}
             style={{
+              position: 'relative',
+              zIndex: 1,
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
               padding: '6px 14px',
               borderRadius: '999px',
-              background: '#F4E6D0',
+              background: 'var(--t800-brass-soft)',
               border: '1px solid rgba(182, 138, 75, 0.4)',
               fontSize: '13px',
               fontWeight: 700,
@@ -154,14 +186,14 @@ export function TaskCompletionOverlay({
               height={16}
               style={{ width: '16px', height: '16px' }}
             />
-            <span>XP collected at top</span>
+            <span>Star collected at top</span>
           </motion.div>
         )}
 
         <button
           type="button"
           className="t800-btn t800-btn-primary"
-          style={{ width: '100%', minHeight: '46px', marginTop: '2px' }}
+          style={{ position: 'relative', zIndex: 1, width: '100%', minHeight: '46px', marginTop: '2px' }}
           onClick={onContinueHome}
         >
           <span>Back to Home now</span>
